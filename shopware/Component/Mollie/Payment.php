@@ -6,15 +6,10 @@ namespace Mollie\Shopware\Component\Mollie;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
 use Shopware\Core\Framework\Struct\JsonSerializableTrait;
 use Shopware\Core\Framework\Struct\Struct;
-use Shopware\Core\Framework\Struct\VariablesAccessTrait;
 
 final class Payment extends Struct implements \JsonSerializable
 {
     use JsonSerializableTrait;
-    // Both traits resolve get_object_vars() in this class scope, so getVars() reports the same
-    // private properties that jsonSerialize() emits. Shopware's JsonEntityEncoder looks every
-    // serialized key up in getVars() and warns about undefined array keys otherwise.
-    use VariablesAccessTrait;
 
     private const MOLLIE_ID_SEPARATOR = '_';
     private const EXPORT_ID_SEPARATOR = '-';
@@ -433,14 +428,25 @@ final class Payment extends Struct implements \JsonSerializable
 
     /**
      * The Shopware transaction is left out: it carries this payment as its own extension, so keeping it
-     * would make the structure recursive, and no consumer of the payment data needs it.
+     * would make the structure recursive. Shopware walks structs via getVars() without cycle detection,
+     * e.g. the StoreApiSeoResolver.
      *
+     * @return array<string, mixed>
+     */
+    public function getVars(): array
+    {
+        $vars = get_object_vars($this);
+        unset($vars['shopwareTransaction']);
+
+        return $vars;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function jsonSerialize(): array
     {
-        $vars = get_object_vars($this);
-        unset($vars['shopwareTransaction']);
+        $vars = $this->getVars();
         $this->convertDateTimePropertiesToJsonStringRepresentation($vars);
 
         return $vars;
