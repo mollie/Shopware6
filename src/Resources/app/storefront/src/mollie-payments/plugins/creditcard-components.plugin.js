@@ -69,9 +69,17 @@ export default class MollieCreditCardComponents extends MollieCreditCardMandate 
         if (this._confirmForm !== null) {
             this._confirmForm.addEventListener('submit', this.submitForm.bind(this));
         }
+
+        // page restored from back/forward cache after leaving to Mollie
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                this._isSubmitting = false;
+            }
+        });
     }
 
     _reactivateFormSubmit() {
+        this._isSubmitting = false;
         this._confirmForm.dispatchEvent(new CustomEvent('removeLoader'));
 
         if (this._confirmFormButton === null) {
@@ -230,10 +238,21 @@ export default class MollieCreditCardComponents extends MollieCreditCardMandate 
         // MOLLIE CREDIT CARD IS USED
         // ---------------------------------------------------------------------------------------------
 
+        // let Shopware show its validation errors, form.submit() below would bypass them
+        if (!paymentForm.checkValidity()) {
+            return;
+        }
+
         // as soon as we know that it's just "us"
         // then we prevent the default behaviour and
         // inject our own flow
         event.preventDefault();
+
+        if (this._isSubmitting) {
+            return;
+        }
+
+        this._isSubmitting = true;
 
         const mandateId = this.getMandateCheckedValue();
         // If the mandateId is valid, that means there is a mandate already selected,
