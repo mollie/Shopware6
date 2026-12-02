@@ -368,7 +368,7 @@ final class RouteBuilderTest extends TestCase
         $router = new FakeRouter('https://storefront.example/mollie/express-components/finish');
         $routeBuilder = new RouteBuilder($router, $this->createStorefrontRequestStack(), 'https://shop.example');
 
-        $routeBuilder->getExpressComponentsRedirectUrl('sales-channel-id', 'cart-token');
+        $routeBuilder->getExpressComponentsRedirectUrl('sales-channel-id', 'cart-token', false);
 
         $this->assertSame('frontend.mollie.express-components.finish', $router->getLastRouteName());
         $this->assertSame(['cartToken' => 'cart-token'], $router->getLastParameters());
@@ -394,7 +394,7 @@ final class RouteBuilderTest extends TestCase
         $router = new FakeRouter('https://storefront.example:3000/api/mollie/express-components/finish/sales-channel-id');
         $routeBuilder = new RouteBuilder($router, $this->createStoreApiRequestStack(), 'https://shop.example');
 
-        $routeBuilder->getExpressComponentsRedirectUrl('sales-channel-id', 'cart-token');
+        $routeBuilder->getExpressComponentsRedirectUrl('sales-channel-id', 'cart-token', false);
 
         $this->assertSame('api.mollie.express-components.finish', $router->getLastRouteName());
         $this->assertSame('sales-channel-id', $router->getLastParameters()['salesChannelId']);
@@ -426,7 +426,7 @@ final class RouteBuilderTest extends TestCase
         ]);
         $routeBuilder = new RouteBuilder($router, $requestStack, 'https://shop.example');
 
-        $routeBuilder->getExpressComponentsRedirectUrl('sales-channel-id', 'cart-token');
+        $routeBuilder->getExpressComponentsRedirectUrl('sales-channel-id', 'cart-token', false);
 
         $parameters = $router->getLastParameters();
 
@@ -439,7 +439,7 @@ final class RouteBuilderTest extends TestCase
         $router = new FakeRouter('https://storefront.example:3000/api/mollie/express-components/finish/sales-channel-id');
         $routeBuilder = new RouteBuilder($router, $this->createStoreApiRequestStack(), 'https://shop.example');
 
-        $routeBuilder->getExpressComponentsRedirectUrl('sales-channel-id', 'cart-token');
+        $routeBuilder->getExpressComponentsRedirectUrl('sales-channel-id', 'cart-token', false);
 
         $parameters = $router->getLastParameters();
 
@@ -452,7 +452,7 @@ final class RouteBuilderTest extends TestCase
         $router = new FakeRouter('https://storefront.example:3000/api/mollie/express-components/finish/sales-channel-id?cartToken=cart-token');
         $routeBuilder = new RouteBuilder($router, $this->createStoreApiRequestStack(), 'https://shop.example');
 
-        $url = $routeBuilder->getExpressComponentsRedirectUrl('sales-channel-id', 'cart-token');
+        $url = $routeBuilder->getExpressComponentsRedirectUrl('sales-channel-id', 'cart-token', false);
 
         $this->assertSame('https://shop.example/api/mollie/express-components/finish/sales-channel-id?cartToken=cart-token', $url);
     }

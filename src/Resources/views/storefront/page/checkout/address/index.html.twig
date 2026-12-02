@@ -6,9 +6,9 @@
 
 
     {% set paypalExpressVisible =  mollie_paypalexpress_enabled and ('register' not in mollie_paypalexpress_restrictions) %}
-    {% set noticeVisible = applePayVisible or paypalExpressVisible %}
+    {% set noticeVisible = paypalExpressVisible or (page.extensions.mollieExpressComponents.clientAccessToken|default) is not empty %}
 
-    {% sw_include '@MolliePayments/mollie/component/express-privacy-notice.html.twig' with {visible:paypalExpressVisible} %}
+    {% sw_include '@MolliePayments/mollie/component/express-privacy-notice.html.twig' with {visible:noticeVisible} %}
 
     {% if paypalExpressVisible %}
         {% block page_checkout_address_mollie_paypal_express_component %}

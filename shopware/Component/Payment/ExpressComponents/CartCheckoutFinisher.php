@@ -66,7 +66,7 @@ final class CartCheckoutFinisher implements CartCheckoutFinisherInterface
     ) {
     }
 
-    public function finish(string $cartToken, SalesChannelContext $salesChannelContext): FinishCheckoutResponse
+    public function finish(string $cartToken, bool $acceptedDataProtection, SalesChannelContext $salesChannelContext): FinishCheckoutResponse
     {
         $logData = [
             'cartToken' => $cartToken,
@@ -99,11 +99,7 @@ final class CartCheckoutFinisher implements CartCheckoutFinisherInterface
         $paymentMethodId = $this->getPaymentMethodId($session, $cartContext);
         $logData['paymentMethodId'] = $paymentMethodId;
 
-        // The data protection checkbox is never sent for this flow: the payment happens inside the
-        // Mollie component and Mollie sends the shopper back with a plain redirect, so there is no
-        // request left that could carry the consent. It is therefore not accepted, and a shop that
-        // requires the checkbox rejects the guest registration instead of consent being faked.
-        $orderContext = $this->accountService->loginOrCreateAccount($paymentMethodId, $billingAddress, $shippingAddress, false, $cartContext);
+        $orderContext = $this->accountService->loginOrCreateAccount($paymentMethodId, $billingAddress, $shippingAddress, $acceptedDataProtection, $cartContext);
         $logData['customerId'] = $orderContext->getCustomer()?->getId();
         $this->logger->debug('Express components guest account created or logged in', $logData);
 

@@ -44,6 +44,7 @@ final class FinishCheckoutRoute extends AbstractFinishCheckoutRoute
 {
     public const CART_TOKEN_PARAMETER = 'cartToken';
     public const ORDER_ID_PARAMETER = 'orderId';
+    public const ACCEPTED_DATA_PROTECTION_PARAMETER = 'acceptedDataProtection';
 
     public function __construct(
         #[Autowire(service: SettingsService::class)]
@@ -119,7 +120,9 @@ final class FinishCheckoutRoute extends AbstractFinishCheckoutRoute
             throw ExpressComponentsException::cartTokenIsEmpty();
         }
 
-        return $this->cartCheckoutFinisher->finish($cartToken, $salesChannelContext);
+        $acceptedDataProtection = (int) $request->get(self::ACCEPTED_DATA_PROTECTION_PARAMETER, '0') === 1;
+
+        return $this->cartCheckoutFinisher->finish($cartToken, $acceptedDataProtection, $salesChannelContext);
     }
 
     private function buildContext(string $salesChannelId, string $cartToken): SalesChannelContext

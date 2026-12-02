@@ -29,7 +29,7 @@ final class FakeCartCheckoutFinisher implements CartCheckoutFinisherInterface
         return $this->lastCartToken !== null;
     }
 
-    public function finish(string $cartToken, SalesChannelContext $salesChannelContext): FinishCheckoutResponse
+    public function finish(string $cartToken, bool $acceptedDataProtection, SalesChannelContext $salesChannelContext): FinishCheckoutResponse
     {
         $this->lastCartToken = $cartToken;
 

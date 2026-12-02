@@ -132,11 +132,15 @@ final class RouteBuilder implements RouteBuilderInterface
     /**
      * There is no order yet when the session is created, and a cart cannot be looked up by
      * the Mollie session id, so the cart token is handed to Mollie as a query parameter and
-     * comes back with the redirect.
+     * comes back with the redirect. The same goes for the data protection consent: the component
+     * can only be clicked once the checkbox is checked, and no other request reaches the shop.
      */
-    public function getExpressComponentsRedirectUrl(string $salesChannelId, string $cartToken): string
+    public function getExpressComponentsRedirectUrl(string $salesChannelId, string $cartToken, bool $acceptedDataProtection): string
     {
         $parameters = [FinishCheckoutRoute::CART_TOKEN_PARAMETER => $cartToken];
+        if ($acceptedDataProtection) {
+            $parameters[FinishCheckoutRoute::ACCEPTED_DATA_PROTECTION_PARAMETER] = '1';
+        }
 
         if ($this->isStoreApiRequest()) {
             return $this->buildExpressComponentsFinishUrl($salesChannelId, $parameters);
