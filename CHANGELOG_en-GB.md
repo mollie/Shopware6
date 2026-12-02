@@ -1,4 +1,5 @@
 # Unreleased
+- Changed: ZUGFeRD and XRechnung invoices for Mollie payments pass validation even when card or account details are missing.
 - Fixed: Card payments via Mollie Components no longer create duplicate orders when terms checkboxes are missing or the button is clicked twice.
 
 # 5.10.0

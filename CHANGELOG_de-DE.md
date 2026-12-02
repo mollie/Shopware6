@@ -1,4 +1,5 @@
 # Unreleased
+- Geändert: ZUGFeRD- und XRechnung-Rechnungen zu Mollie-Zahlungen bestehen die Validierung, auch wenn Karten- oder Kontodaten fehlen.
 - Behoben: Kreditkartenzahlungen über Mollie Components legen keine doppelten Bestellungen mehr an, wenn AGB-Häkchen fehlen oder doppelt geklickt wird.
 
 # 5.10.0
