@@ -1,4 +1,5 @@
 # Unreleased
+- Behoben: Kreditkartenzahlungen über Mollie Components legen keine doppelten Bestellungen mehr an, wenn AGB-Häkchen fehlen oder doppelt geklickt wird.
 
 # 5.10.0
 - Hinzugefügt: Headless-Shops zeigen nach einer Bestellung über Express Components die Bestellbestätigung an.
