@@ -8,6 +8,7 @@ use Mollie\Shopware\Component\Mollie\Gateway\SubscriptionGateway;
 use Mollie\Shopware\Component\Mollie\Gateway\SubscriptionGatewayInterface;
 use Mollie\Shopware\Component\Mollie\Money;
 use Mollie\Shopware\Component\Mollie\Subscription;
+use Mollie\Shopware\Component\Mollie\SubscriptionStatus;
 use Mollie\Shopware\Component\Router\RouteBuilder;
 use Mollie\Shopware\Component\Router\RouteBuilderInterface;
 use Mollie\Shopware\Component\Subscription\DAL\Subscription\SubscriptionCollection;
@@ -65,7 +66,14 @@ final class ConfirmAction
             throw new \RuntimeException(sprintf('Confirmed Mollie subscription "%s" has no next payment date', $mollieSubscription->getId()));
         }
 
-        $newStatus = $mollieSubscription->getStatus()->value;
+        $mollieStatus = $mollieSubscription->getStatus();
+        // Mollie activates it once the mandate is valid; "pending" in the shop means "not created at Mollie yet"
+        if ($mollieStatus === SubscriptionStatus::PENDING) {
+            $logData['mollieSubscriptionId'] = $mollieSubscription->getId();
+            $this->logger->warning('Mollie returned the subscription as pending, storing it as active', $logData);
+            $mollieStatus = SubscriptionStatus::ACTIVE;
+        }
+        $newStatus = $mollieStatus->value;
 
         $this->subscriptionRepository->upsert([[
             'id' => $subscriptionId,

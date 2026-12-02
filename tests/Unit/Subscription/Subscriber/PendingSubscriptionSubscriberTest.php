@@ -184,6 +184,28 @@ final class PendingSubscriptionSubscriberTest extends TestCase
         $this->assertInstanceOf(SubscriptionStartedEvent::class, $eventDispatcher->getEvent());
     }
 
+    public function testOnPaidWebhookSkipsPendingSubscriptionThatAlreadyHasMollieId(): void
+    {
+        $repository = new FakeSubscriptionRepository();
+        $gateway = new FakeSubscriptionGateway();
+        $eventDispatcher = new EventSpy();
+        [$subscriber] = $this->buildSubscriber($repository, enabled: true, gateway: $gateway, eventDispatcher: $eventDispatcher);
+
+        $pending = SubscriptionEntityBuilder::create()
+            ->withId('subscription-id-1')
+            ->withMollieId('sub_existing')
+            ->withStatus(SubscriptionStatus::PENDING)
+            ->build()
+        ;
+        $event = $this->buildPaidEvent($this->buildOrderWithCustomer([$pending]), $this->buildPaymentWithMandate());
+
+        $subscriber->onPaidWebhook($event);
+
+        $this->assertSame(0, $gateway->getCallCount('createSubscription'));
+        $this->assertSame(0, $repository->getUpsertCount());
+        $this->assertSame(0, $eventDispatcher->getEventCount());
+    }
+
     public function testOnPaidWebhookThrowsWhenPaymentHasNoCustomerId(): void
     {
         $repository = new FakeSubscriptionRepository();
@@ -297,6 +319,7 @@ final class PendingSubscriptionSubscriberTest extends TestCase
     {
         return SubscriptionEntityBuilder::create()
             ->withId($id)
+            ->withMollieId('')
             ->withStatus(SubscriptionStatus::PENDING)
             ->build()
         ;
