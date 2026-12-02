@@ -20,19 +20,11 @@ final class PaymentMethodTest extends TestCase
         $this->assertSame(58, PaymentMethod::BANK_TRANSFER->eInvoicePaymentMeansCode());
     }
 
-    public function testDirectDebitMethodsMapToSepaDirectDebitCode(): void
-    {
-        $this->assertSame(59, PaymentMethod::DIRECT_DEBIT->eInvoicePaymentMeansCode());
-        $this->assertSame(59, PaymentMethod::BACS->eInvoicePaymentMeansCode());
-    }
-
     public function testEveryOtherMethodFallsBackToOnlinePaymentServiceCode(): void
     {
         $explicit = [
             PaymentMethod::CREDIT_CARD,
             PaymentMethod::BANK_TRANSFER,
-            PaymentMethod::DIRECT_DEBIT,
-            PaymentMethod::BACS,
         ];
 
         foreach (PaymentMethod::cases() as $method) {

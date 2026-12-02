@@ -24,7 +24,7 @@ use Shopware\Core\Framework\Uuid\Uuid;
 #[CoversClass(ZugferdInvoiceGeneratedSubscriber::class)]
 final class ZugferdInvoiceGeneratedSubscriberTest extends TestCase
 {
-    public function testMolliePaymentAddsPaymentMeansBlock(): void
+    public function testCreditCardWithoutCardNumberFallsBackToOnlinePaymentServiceCode(): void
     {
         $builder = ZugferdDocumentBuilder::createNew(ZugferdProfiles::PROFILE_XRECHNUNG_3);
         $document = new ZugferdDocument($builder);
@@ -35,7 +35,55 @@ final class ZugferdInvoiceGeneratedSubscriberTest extends TestCase
 
         $xml = $builder->getContent();
         $this->assertStringContainsString('SpecifiedTradeSettlementPaymentMeans', $xml);
-        $this->assertStringContainsString('<ram:TypeCode>48</ram:TypeCode>', $xml);
+        $this->assertStringContainsString('<ram:TypeCode>68</ram:TypeCode>', $xml);
+        $this->assertStringNotContainsString('ApplicableTradeSettlementFinancialCard', $xml);
+    }
+
+    public function testBankTransferAddsPayeeAccount(): void
+    {
+        $builder = ZugferdDocumentBuilder::createNew(ZugferdProfiles::PROFILE_XRECHNUNG_3);
+        $document = new ZugferdDocument($builder);
+        $order = $this->buildOrder(PaymentMethod::BANK_TRANSFER);
+        $payment = $order->getTransactions()?->last()?->getExtension(Mollie::EXTENSION);
+        $this->assertInstanceOf(Payment::class, $payment);
+        $payment->setBankName('Stichting Mollie Payments');
+        $payment->setBankAccount('NL53ABNA0627535577');
+        $payment->setBankBic('ABNANL2A');
+
+        $subscriber = new ZugferdInvoiceGeneratedSubscriber();
+        $subscriber->onInvoiceGenerated($this->buildEvent($document, $order));
+
+        $xml = $builder->getContent();
+        $this->assertStringContainsString('<ram:TypeCode>58</ram:TypeCode>', $xml);
+        $this->assertStringContainsString('<ram:IBANID>NL53ABNA0627535577</ram:IBANID>', $xml);
+        $this->assertStringContainsString('<ram:BICID>ABNANL2A</ram:BICID>', $xml);
+    }
+
+    public function testBankTransferWithoutPayeeAccountFallsBackToOnlinePaymentServiceCode(): void
+    {
+        $builder = ZugferdDocumentBuilder::createNew(ZugferdProfiles::PROFILE_XRECHNUNG_3);
+        $document = new ZugferdDocument($builder);
+        $order = $this->buildOrder(PaymentMethod::BANK_TRANSFER);
+
+        $subscriber = new ZugferdInvoiceGeneratedSubscriber();
+        $subscriber->onInvoiceGenerated($this->buildEvent($document, $order));
+
+        $xml = $builder->getContent();
+        $this->assertStringContainsString('<ram:TypeCode>68</ram:TypeCode>', $xml);
+        $this->assertStringNotContainsString('PayeePartyCreditorFinancialAccount', $xml);
+    }
+
+    public function testDirectDebitUsesOnlinePaymentServiceCode(): void
+    {
+        $builder = ZugferdDocumentBuilder::createNew(ZugferdProfiles::PROFILE_XRECHNUNG_3);
+        $document = new ZugferdDocument($builder);
+        $order = $this->buildOrder(PaymentMethod::DIRECT_DEBIT);
+
+        $subscriber = new ZugferdInvoiceGeneratedSubscriber();
+        $subscriber->onInvoiceGenerated($this->buildEvent($document, $order));
+
+        $xml = $builder->getContent();
+        $this->assertStringContainsString('<ram:TypeCode>68</ram:TypeCode>', $xml);
     }
 
     public function testCreditCardPaymentAddsFinancialCard(): void
@@ -53,6 +101,7 @@ final class ZugferdInvoiceGeneratedSubscriberTest extends TestCase
         $subscriber->onInvoiceGenerated($this->buildEvent($document, $order));
 
         $xml = $builder->getContent();
+        $this->assertStringContainsString('<ram:TypeCode>48</ram:TypeCode>', $xml);
         $this->assertStringContainsString('ApplicableTradeSettlementFinancialCard', $xml);
         $this->assertStringContainsString('<ram:ID>6787</ram:ID>', $xml);
         $this->assertStringNotContainsString('schemeID="Mastercard"', $xml);

@@ -46,16 +46,20 @@ enum PaymentMethod: string
     case VOUCHER = 'voucher';
     case WERO = 'wero';
 
+    public const E_INVOICE_CODE_CARD = 48;
+    public const E_INVOICE_CODE_SEPA_CREDIT_TRANSFER = 58;
+    public const E_INVOICE_CODE_ONLINE_PAYMENT_SERVICE = 68;
+
     /**
      * UNTDID 4461 payment means type code for e-invoices (ZUGFeRD/XRechnung).
+     * Direct debit (59) is not used: it requires mandate reference and creditor ID, which the plugin does not have.
      */
     public function eInvoicePaymentMeansCode(): int
     {
         return match ($this) {
-            self::CREDIT_CARD => 48,
-            self::BANK_TRANSFER => 58,
-            self::DIRECT_DEBIT, self::BACS => 59,
-            default => 68,
+            self::CREDIT_CARD => self::E_INVOICE_CODE_CARD,
+            self::BANK_TRANSFER => self::E_INVOICE_CODE_SEPA_CREDIT_TRANSFER,
+            default => self::E_INVOICE_CODE_ONLINE_PAYMENT_SERVICE,
         };
     }
 }
