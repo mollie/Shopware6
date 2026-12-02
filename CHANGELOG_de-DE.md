@@ -1,6 +1,7 @@
 # Unreleased
 - Geändert: ZUGFeRD- und XRechnung-Rechnungen zu Mollie-Zahlungen bestehen die Validierung, auch wenn Karten- oder Kontodaten fehlen.
 - Behoben: Kreditkartenzahlungen über Mollie Components legen keine doppelten Bestellungen mehr an, wenn AGB-Häkchen fehlen oder doppelt geklickt wird.
+- Behoben: Abos, die Mollie nach der ersten Zahlung noch als ausstehend meldet, legen Verlängerungsbestellungen an und lassen sich kündigen.
 
 # 5.10.0
 - Hinzugefügt: Headless-Shops zeigen nach einer Bestellung über Express Components die Bestellbestätigung an.

@@ -49,6 +49,10 @@ final class Subscription
         $status = SubscriptionStatus::from($body['status']);
 
         $nextPaymentDate = \DateTime::createFromFormat('Y-m-d', $body['nextPaymentDate'] ?? '');
+        // Mollie omits it while the mandate is not valid yet, the subscription is charged anyway
+        if (! $nextPaymentDate instanceof \DateTimeInterface && $status === SubscriptionStatus::PENDING) {
+            $nextPaymentDate = (new \DateTime())->modify('+' . (string) $interval);
+        }
         $timesRemaining = $body['timesRemaining'] ?? null;
         $metadata = $body['metadata'] ?? [];
 

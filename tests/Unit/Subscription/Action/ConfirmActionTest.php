@@ -102,6 +102,36 @@ final class ConfirmActionTest extends TestCase
         }
     }
 
+    public function testConfirmPersistsPendingMollieSubscriptionAsActive(): void
+    {
+        $context = Context::createDefaultContext();
+        $repository = new FakeSubscriptionRepository();
+        $gateway = new FakeSubscriptionGateway();
+        $subscription = SubscriptionEntityBuilder::create()
+            ->withId(self::SUBSCRIPTION_ID)
+            ->withStatus(SubscriptionStatus::PENDING)
+            ->build()
+        ;
+
+        $newMollieSubscription = MollieSubscriptionBuilder::create()
+            ->withId(self::NEW_MOLLIE_ID)
+            ->withStatus(SubscriptionStatus::PENDING)
+            ->withNextPaymentDate(new \DateTimeImmutable('2026-12-03'))
+            ->build()
+        ;
+        $gateway->setCreateResponse($newMollieSubscription);
+
+        $action = $this->getAction($repository, $gateway, new EventSpy());
+        $action->confirm($subscription, $this->buildCurrency('EUR'), self::MANDATE_ID, self::MOLLIE_CUSTOMER_ID, self::ORDER_NUMBER, $context);
+
+        $this->assertSame(1, $repository->getUpsertCount());
+        $payload = $repository->getLastUpsert();
+        $this->assertSame(self::NEW_MOLLIE_ID, $payload['mollieId']);
+        $this->assertSame(SubscriptionStatus::ACTIVE->value, $payload['status']);
+        $this->assertSame('2026-12-03', $payload['nextPaymentAt']);
+        $this->assertSame(SubscriptionStatus::ACTIVE->value, $payload['historyEntries'][0]['statusTo']);
+    }
+
     public function testConfirmDispatchesModifyCreateSubscriptionPayloadEvent(): void
     {
         $context = Context::createDefaultContext();

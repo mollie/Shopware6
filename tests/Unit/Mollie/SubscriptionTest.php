@@ -42,6 +42,30 @@ final class SubscriptionTest extends TestCase
         $this->assertSame('2026-08-20', $subscription->getCancelledAt()?->format('Y-m-d'));
     }
 
+    public function testTheNextPaymentDateMollieSendsIsUsed(): void
+    {
+        $subscription = Subscription::createFromClientResponse($this->mollieBody(['nextPaymentDate' => '2026-10-01']));
+
+        $this->assertSame('2026-10-01', $subscription->getNextPaymentDate()?->format('Y-m-d'));
+    }
+
+    public function testAPendingSubscriptionWithoutNextPaymentDateIsChargedOneIntervalFromToday(): void
+    {
+        $subscription = Subscription::createFromClientResponse($this->mollieBody([
+            'status' => SubscriptionStatus::PENDING->value,
+            'interval' => '8 weeks',
+        ]));
+
+        $this->assertSame((new \DateTime('+8 weeks'))->format('Y-m-d'), $subscription->getNextPaymentDate()?->format('Y-m-d'));
+    }
+
+    public function testACancelledSubscriptionWithoutNextPaymentDateKeepsItEmpty(): void
+    {
+        $subscription = Subscription::createFromClientResponse($this->mollieBody(['status' => SubscriptionStatus::CANCELED->value]));
+
+        $this->assertNull($subscription->getNextPaymentDate());
+    }
+
     public function testAnInvalidStartDateIsReportedWithTheValueThatWasReceived(): void
     {
         $this->expectException(\RuntimeException::class);

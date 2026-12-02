@@ -118,6 +118,15 @@ final class PendingSubscriptionSubscriber implements EventSubscriberInterface
 
         foreach ($pendingSubscriptions as $subscriptionEntity) {
             $logData['subscriptionId'] = $subscriptionEntity->getId();
+
+            if ($subscriptionEntity->getMollieId() !== '') {
+                $this->logger->warning('Pending subscription already exists at Mollie, skip confirmation', $logData + [
+                    'mollieSubscriptionId' => $subscriptionEntity->getMollieId(),
+                ]);
+
+                continue;
+            }
+
             $this->logger->info('Confirming pending subscription', $logData);
 
             $this->confirmAction->confirm($subscriptionEntity, $currency, $mandateId, $mollieCustomerId, $orderNumber, $context);
