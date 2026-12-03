@@ -4,6 +4,7 @@ import Shopware from "Services/shopware/Shopware";
 import AdminAPIClient from "Services/shopware/AdminAPIClient";
 // ------------------------------------------------------
 import CheckoutAction from "Actions/storefront/checkout/CheckoutAction";
+import LoginAction from "Actions/storefront/account/LoginAction";
 import PaymentAction from "Actions/storefront/checkout/PaymentAction";
 import DummyBasketScenario from "Scenarios/DummyBasketScenario";
 // ------------------------------------------------------
@@ -17,6 +18,7 @@ import ShopConfiguration from "../../../support/models/ShopConfiguration";
 import PluginConfiguration from "../../../support/models/PluginConfiguration";
 import CreditCardScreen from "../../../support/actions/mollie/screens/CreditCartScreen";
 import MollieCheckoutScreen from "../../../support/actions/mollie/screens/MollieCheckoutScreen";
+import LoginRepository from "Repositories/storefront/account/LoginRepository";
 import SubscriptionsListRepository from "Repositories/admin/subscriptions/SubscriptionsListRepository";
 import SubscriptionDetailsRepository from "Repositories/admin/subscriptions/SubscriptionDetailsRepository";
 // ------------------------------------------------------
@@ -37,9 +39,11 @@ const adminSubscriptions = new AdminSubscriptionsAction();
 const adminApi = new AdminAPIClient();
 
 const checkout = new CheckoutAction();
+const customerLogin = new LoginAction();
 const paymentAction = new PaymentAction();
 const scenarioDummyBasket = new DummyBasketScenario(1);
 
+const repoLogin = new LoginRepository();
 const repoSubscriptionsList = new SubscriptionsListRepository();
 const repoSubscriptionDetails = new SubscriptionDetailsRepository();
 
@@ -124,6 +128,9 @@ context("Payment Link", () => {
             // create an order for the customer the same way an admin would
             createOrder.createOrder('cypress@mollie.com', 'MOL_REGULAR', 'Wero', 'Mollie Test Shipment').then((orderId) => {
 
+                // the finish page is only shown to the logged-in order customer
+                customerLogin.doLogin('cypress@mollie.com', 'cypress123');
+
                 openPaymentLink(orderId);
 
                 selectWero();
@@ -137,6 +144,37 @@ context("Payment Link", () => {
 
                 // finalize ran through: the order is paid. We are still logged into the admin from
                 // creating the order, so we can go straight to the order list.
+                adminOrders.assertLatestPaymentStatus('Paid');
+            });
+        });
+
+        it('pay an existing order via a payment link and log in after returning to the shop', () => {
+
+            beforeEach(device);
+
+            configurePaymentLink(false);
+
+            adminLogin.login();
+
+            createOrder.createOrder('cypress@mollie.com', 'MOL_REGULAR', 'Wero', 'Mollie Test Shipment').then((orderId) => {
+
+                openPaymentLink(orderId);
+
+                selectWero();
+
+                mollieSandbox.initSandboxCookie();
+                molliePayment.selectPaid();
+
+                // not logged in: Shopware shows its login page, which forwards to the finish page
+                cy.url({timeout: 30000}).should('include', '/account/login');
+
+                repoLogin.getEmail().clear().type('cypress@mollie.com');
+                repoLogin.getPassword().clear().type('cypress123');
+                repoLogin.getSubmitButton().click();
+
+                cy.url({timeout: 30000}).should('include', '/checkout/finish');
+                cy.contains('Thank you for your order');
+
                 adminOrders.assertLatestPaymentStatus('Paid');
             });
         });
@@ -225,6 +263,8 @@ context("Payment Link", () => {
             // the order starts on PayPal, but the customer will switch to credit card on Mollie
             createOrder.createOrder('cypress@mollie.com', 'MOL_REGULAR', 'PayPal', 'Mollie Test Shipment').then((orderId) => {
 
+                customerLogin.doLogin('cypress@mollie.com', 'cypress123');
+
                 openPaymentLink(orderId);
 
                 // pick credit card instead of the order's PayPal and pay with a valid test card.
@@ -259,6 +299,8 @@ context("Payment Link", () => {
             // a digital (downloadable) product paid with Klarna
             createOrder.createOrder('cypress@mollie.com', 'MOL_DIGITAL', 'Klarna', 'Mollie Test Shipment').then((orderId) => {
 
+                customerLogin.doLogin('cypress@mollie.com', 'cypress123');
+
                 openPaymentLink(orderId);
 
                 // choose Klarna on the payment link page and settle it on the Mollie sandbox. Klarna
@@ -290,6 +332,8 @@ context("Payment Link", () => {
             // one order with a normal product and a subscription product (MOL_SUB_1: 19.00, daily).
             // EPS is used because it can create the mandate a subscription needs (PayPal cannot).
             createOrder.createOrder('cypress@mollie.com', ['MOL_REGULAR', 'MOL_SUB_1'], 'eps', 'Mollie Test Shipment').then((orderId) => {
+
+                customerLogin.doLogin('cypress@mollie.com', 'cypress123');
 
                 // openPaymentLink already submitted the mandate confirmation a subscription order
                 // can show on Mollie before the payment method selection

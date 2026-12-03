@@ -27,6 +27,14 @@ final class FakeRouter implements RouterInterface
         return $this->generatedUrl;
     }
 
+    /**
+     * @return list<array{name: string, parameters: array<string,mixed>}>
+     */
+    public function getGeneratedRoutes(): array
+    {
+        return $this->generatedRoutes;
+    }
+
     public function getLastRouteName(): string
     {
         return $this->lastRoute()['name'];
