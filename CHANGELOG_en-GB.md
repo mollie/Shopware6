@@ -2,6 +2,7 @@
 - Changed: ZUGFeRD and XRechnung invoices for Mollie payments pass validation even when card or account details are missing.
 - Fixed: Card payments via Mollie Components no longer create duplicate orders when terms checkboxes are missing or the button is clicked twice.
 - Fixed: Subscriptions that Mollie still reports as pending after the first payment create renewal orders and can be cancelled.
+- Fixed: Headless storefronts can load orders paid with Mollie again, also when SEO URLs are requested.
 
 # 5.10.0
 - Added: Headless shops show the order confirmation after an order via Express Components.

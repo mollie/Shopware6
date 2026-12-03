@@ -67,6 +67,17 @@ final class PaymentTest extends TestCase
         $this->assertSame([], $missing);
     }
 
+    public function testGetVarsLeavesOutTheTransactionCarryingThePayment(): void
+    {
+        $transaction = new OrderTransactionEntity();
+        $payment = new Payment('tr_test');
+        $payment->setShopwareTransaction($transaction);
+        $transaction->addExtension('mollie_payments', $payment);
+
+        $this->assertArrayNotHasKey('shopwareTransaction', $payment->getVars());
+        $this->assertSame($transaction, $payment->getShopwareTransaction());
+    }
+
     public function testCreatePaymentFromArray(): void
     {
         $body = [
