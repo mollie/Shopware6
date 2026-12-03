@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Mollie\Shopware\Unit\Mollie;
 
+use Mollie\Shopware\Component\ItemFilter\Subscriber\ContainerLineItemSubscriber;
 use Mollie\Shopware\Component\ItemFilter\Subscriber\CustomizedProductsSubscriber;
 use Mollie\Shopware\Component\ItemFilter\Subscriber\DreiscProductSetSubscriber;
 use Mollie\Shopware\Component\ItemFilter\Subscriber\EasyCouponSubscriber;
@@ -32,6 +33,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 
 #[CoversClass(LineItemFilter::class)]
 #[CoversClass(FilterLineItemEvent::class)]
+#[CoversClass(ContainerLineItemSubscriber::class)]
 #[CoversClass(CustomizedProductsSubscriber::class)]
 #[CoversClass(DreiscProductSetSubscriber::class)]
 #[CoversClass(EasyCouponSubscriber::class)]
@@ -272,9 +274,41 @@ class LineItemFilterTest extends TestCase
         $this->assertSame([$product->getId(), $bundleProduct->getId()], array_keys(iterator_to_array($result)));
     }
 
+    /**
+     * A core container (e.g. built by an app script) carries the sum of its children, only the children stay.
+     */
+    public function testCoreContainerIsSkipped(): void
+    {
+        $container = $this->orderBuilder->createOrderLineItemWithType(Uuid::randomHex(), CartLineItem::CONTAINER_LINE_ITEM, 0.02);
+        $firstPart = $this->orderBuilder->createOrderLineItemWithType(Uuid::randomHex(), CartLineItem::PRODUCT_LINE_ITEM_TYPE, 0.01);
+        $secondPart = $this->orderBuilder->createOrderLineItemWithType(Uuid::randomHex(), CartLineItem::PRODUCT_LINE_ITEM_TYPE, 0.01);
+        $firstPart->setParentId($container->getId());
+        $secondPart->setParentId($container->getId());
+
+        $result = $this->filterOrderItems(new OrderLineItemCollection([$container, $firstPart, $secondPart]));
+
+        $this->assertSame([$firstPart->getId(), $secondPart->getId()], array_keys(iterator_to_array($result)));
+    }
+
     // -------------------------------------------------------------------------
     // filterCartItems
     // -------------------------------------------------------------------------
+
+    public function testCartCoreContainerIsSkipped(): void
+    {
+        $container = new CartLineItem(Uuid::randomHex(), CartLineItem::CONTAINER_LINE_ITEM);
+        $container->setPrice($this->makeCartPrice(0.02));
+        $firstPart = new CartLineItem(Uuid::randomHex(), CartLineItem::PRODUCT_LINE_ITEM_TYPE);
+        $firstPart->setPrice($this->makeCartPrice(0.01));
+        $secondPart = new CartLineItem(Uuid::randomHex(), CartLineItem::PRODUCT_LINE_ITEM_TYPE);
+        $secondPart->setPrice($this->makeCartPrice(0.01));
+        $container->addChild($firstPart);
+        $container->addChild($secondPart);
+
+        $result = $this->filterCartItems(new CartLineItemCollection([$container, $firstPart, $secondPart]));
+
+        $this->assertSame([$firstPart->getId(), $secondPart->getId()], array_keys(iterator_to_array($result)));
+    }
 
     /**
      * Regular cart products pass through.
