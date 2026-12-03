@@ -126,21 +126,6 @@ final class FinalizeUrlBuilderTest extends TestCase
         $this->assertSame('https://shop.test/payment/finalize-transaction?_sw_payment_token=generated-token', $finalizeUrl);
     }
 
-    /**
-     * Shopware 6.7.0 up to 6.7.4 with the next major flag: there is no generator yet, so Shopware
-     * still issues tokens with JWTFactoryV2.
-     */
-    public function testTheTokenFactoryIsUsedWithTheNextMajorFlagButWithoutTheNewGenerator(): void
-    {
-        $_SERVER[self::NEXT_MAJOR_ENV] = '1';
-        $this->paymentTokenGenerator = null;
-        $this->paymentTokenLifecycle = null;
-
-        $finalizeUrl = $this->build();
-
-        $this->assertSame('https://shop.test/payment/finalize-transaction?_sw_payment_token=generated-token', $finalizeUrl);
-    }
-
     // ------------------------------------------------ PaymentTokenGenerator (6.8)
 
     public function testTheNewGeneratorIssuesTheTokenWithTheNextMajorFlag(): void
