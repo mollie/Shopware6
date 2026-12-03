@@ -336,11 +336,13 @@ final class SessionBuilder implements SessionBuilderInterface
 
     private function buildCreateSession(Cart $cart, Money $amount, bool $isCustomer, SalesChannelContext $salesChannelContext): CreateSession
     {
-        $createSession = new CreateSession(
-            $this->buildDescription($salesChannelContext),
-            $this->routeBuilder->getExpressComponentsRedirectUrl($salesChannelContext->getSalesChannelId(), $cart->getToken()),
-            $amount
-        );
+        $salesChannelId = $salesChannelContext->getSalesChannelId();
+        $accountSettings = $this->settings->getAccountSettings($salesChannelId);
+        $acceptedDataProtection = ! $isCustomer && $accountSettings->isDataProtectionEnabled();
+        $redirectUrl = $this->routeBuilder->getExpressComponentsRedirectUrl($salesChannelId, $cart->getToken(), $acceptedDataProtection);
+        $description = $this->buildDescription($salesChannelContext);
+
+        $createSession = new CreateSession($description, $redirectUrl, $amount);
         $withShippingLines = $isCustomer;
         $lines = $this->lineBuilder->build($cart, $amount, $withShippingLines, $salesChannelContext);
         $createSession->setLines($lines);

@@ -12,3 +12,14 @@
 .mollie-express-button .loader {
     display: none;
 }
+
+// pointer-events sit on the children, so the container itself still receives the click
+// that marks the unchecked data protection checkbox
+.mollie-express-component.is-disabled {
+    cursor: not-allowed;
+
+    > * {
+        opacity: 0.5;
+        pointer-events: none;
+    }
+}

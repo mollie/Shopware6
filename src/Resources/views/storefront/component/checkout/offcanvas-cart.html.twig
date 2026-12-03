@@ -7,7 +7,7 @@
 
         {% set applePayVisible = mollie_applepaydirect_enabled and ('offcanvas' not in mollie_applepaydirect_restrictions) %}
         {% set paypalExpressVisible =  mollie_paypalexpress_enabled and ('offcanvas' not in mollie_paypalexpress_restrictions) %}
-        {% set noticeVisible = applePayVisible or paypalExpressVisible %}
+        {% set noticeVisible = applePayVisible or paypalExpressVisible or (page.extensions.mollieExpressComponents.clientAccessToken|default) is not empty %}
 
         {% sw_include '@MolliePayments/mollie/component/express-privacy-notice.html.twig' with {visible:noticeVisible} %}
 

@@ -8,5 +8,5 @@ use Shopware\Core\System\SalesChannel\SalesChannelContext;
 
 interface CartCheckoutFinisherInterface
 {
-    public function finish(string $cartToken, SalesChannelContext $salesChannelContext): FinishCheckoutResponse;
+    public function finish(string $cartToken, bool $acceptedDataProtection, SalesChannelContext $salesChannelContext): FinishCheckoutResponse;
 }

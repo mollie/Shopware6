@@ -49,7 +49,7 @@ final class FakeRouteBuilder implements RouteBuilderInterface
         return $this->paypalExpressCancelUrl;
     }
 
-    public function getExpressComponentsRedirectUrl(string $salesChannelId, string $cartToken): string
+    public function getExpressComponentsRedirectUrl(string $salesChannelId, string $cartToken, bool $acceptedDataProtection): string
     {
         return $this->expressComponentsRedirectUrl;
     }

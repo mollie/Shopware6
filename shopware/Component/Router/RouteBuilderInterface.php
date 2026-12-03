@@ -17,7 +17,7 @@ interface RouteBuilderInterface
 
     public function getPaypalExpressCancelUrl(): string;
 
-    public function getExpressComponentsRedirectUrl(string $salesChannelId, string $cartToken): string;
+    public function getExpressComponentsRedirectUrl(string $salesChannelId, string $cartToken, bool $acceptedDataProtection): string;
 
     public function getExpressComponentsOrderRedirectUrl(string $salesChannelId, string $orderId): string;
 
