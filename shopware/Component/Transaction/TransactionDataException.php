@@ -15,6 +15,7 @@ final class TransactionDataException extends HttpException
     public const ORDER_WITHOUT_CURRENCY = 'ORDER_WITHOUT_CURRENCY';
     public const ORDER_DELIVERY_WITHOUT_ADDRESS = 'ORDER_DELIVERY_WITHOUT_ADDRESS';
     public const ORDER_WITHOUT_BILLING_ADDRESS = 'ORDER_WITHOUT_BILLING_ADDRESS';
+    public const NO_PAYABLE_TRANSACTION = 'NO_PAYABLE_TRANSACTION';
 
     public static function transactionNotFound(string $transactionId, ?\Throwable $exception = null): self
     {
@@ -35,6 +36,26 @@ final class TransactionDataException extends HttpException
             'Transaction {{transactionId}} does not have an Order in Shopware',
             ['transactionId' => $transactionId],
             $exception
+        );
+    }
+
+    public static function orderNotFound(string $orderId): self
+    {
+        return new self(
+            Response::HTTP_NOT_FOUND,
+            self::TRANSACTION_ORDER_NOT_FOUND,
+            'Order {{orderId}} not found in Shopware',
+            ['orderId' => $orderId]
+        );
+    }
+
+    public static function noPayableTransaction(string $orderId): self
+    {
+        return new self(
+            Response::HTTP_BAD_REQUEST,
+            self::NO_PAYABLE_TRANSACTION,
+            'Order {{orderId}} has no transaction that can be paid',
+            ['orderId' => $orderId]
         );
     }
 

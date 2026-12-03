@@ -23,6 +23,7 @@ use Shopware\Core\Checkout\Order\Aggregate\OrderDelivery\OrderDeliveryCollection
 use Shopware\Core\Checkout\Order\Aggregate\OrderDelivery\OrderDeliveryEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderLineItem\OrderLineItemCollection;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStates;
 use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Framework\Api\Context\SystemSource;
 use Shopware\Core\Framework\Context;
@@ -30,6 +31,7 @@ use Shopware\Core\System\Currency\CurrencyEntity;
 use Shopware\Core\System\Language\LanguageEntity;
 use Shopware\Core\System\Locale\LocaleEntity;
 use Shopware\Core\System\SalesChannel\SalesChannelEntity;
+use Shopware\Core\System\StateMachine\Aggregation\StateMachineState\StateMachineStateEntity;
 
 #[CoversClass(TransactionService::class)]
 final class TransactionServiceTest extends TestCase
@@ -246,6 +248,87 @@ final class TransactionServiceTest extends TestCase
         $upsert = $repository->getUpserts()[0];
         $this->assertArrayNotHasKey('lineItems', $upsert['order']);
         $this->assertArrayNotHasKey('deliveries', $upsert['order']);
+    }
+
+    public function testThePayableTransactionIsTheNewestOneAwaitingPayment(): void
+    {
+        $service = $this->makePayableService(
+            $this->buildStatedTransaction('older-open', OrderTransactionStates::STATE_OPEN, '2026-01-01'),
+            $this->buildStatedTransaction('newer-paid', OrderTransactionStates::STATE_PAID, '2026-01-02'),
+        );
+
+        $transactionData = $service->findPayableTransaction('fakeShopwareOrderId', new Context(new SystemSource()));
+
+        $this->assertSame('older-open', $transactionData->getTransaction()->getId());
+    }
+
+    public function testAnOpenTransactionWinsOverANewerFailedOne(): void
+    {
+        $service = $this->makePayableService(
+            $this->buildStatedTransaction('older-open', OrderTransactionStates::STATE_OPEN, '2026-01-01'),
+            $this->buildStatedTransaction('newer-failed', OrderTransactionStates::STATE_FAILED, '2026-01-02'),
+        );
+
+        $transactionData = $service->findPayableTransaction('fakeShopwareOrderId', new Context(new SystemSource()));
+
+        $this->assertSame('older-open', $transactionData->getTransaction()->getId());
+    }
+
+    public function testAFailedTransactionIsPayableAgain(): void
+    {
+        $service = $this->makePayableService(
+            $this->buildStatedTransaction('failed', OrderTransactionStates::STATE_FAILED, '2026-01-01'),
+        );
+
+        $transactionData = $service->findPayableTransaction('fakeShopwareOrderId', new Context(new SystemSource()));
+
+        $this->assertSame('failed', $transactionData->getTransaction()->getId());
+    }
+
+    public function testAnOrderWithoutTransactionsIsNotFound(): void
+    {
+        $service = $this->makePayableService();
+
+        $this->expectException(TransactionDataException::class);
+        $this->expectExceptionMessage('Order unknown-order not found in Shopware');
+
+        $service->findPayableTransaction('unknown-order', new Context(new SystemSource()));
+    }
+
+    public function testAPaidOrderHasNoPayableTransaction(): void
+    {
+        $service = $this->makePayableService(
+            $this->buildStatedTransaction('paid', OrderTransactionStates::STATE_PAID, '2026-01-01'),
+        );
+
+        try {
+            $service->findPayableTransaction('fakeShopwareOrderId', new Context(new SystemSource()));
+            $this->fail('A paid order must have no payable transaction.');
+        } catch (TransactionDataException $exception) {
+            $this->assertSame(TransactionDataException::NO_PAYABLE_TRANSACTION, $exception->getErrorCode());
+        }
+    }
+
+    private function makePayableService(OrderTransactionEntity ...$transactions): TransactionService
+    {
+        $repository = new FakeOrderTransactionRepository();
+        $repository->withOrderTransactions(...$transactions);
+
+        return new TransactionService($repository, new FakeLogger());
+    }
+
+    private function buildStatedTransaction(string $id, string $stateName, string $createdAt): OrderTransactionEntity
+    {
+        $state = new StateMachineStateEntity();
+        $state->setId('state-' . $id);
+        $state->setTechnicalName($stateName);
+
+        $transaction = $this->buildTransaction();
+        $transaction->setId($id);
+        $transaction->setStateMachineState($state);
+        $transaction->setCreatedAt(new \DateTimeImmutable($createdAt));
+
+        return $transaction;
     }
 
     private function makeService(OrderTransactionEntity $transaction): TransactionService

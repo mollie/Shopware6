@@ -569,6 +569,24 @@ final class RouteBuilderTest extends TestCase
         $this->assertArrayNotHasKey('changePaymentStateUrl', $router->getLastParameters());
     }
 
+    /**
+     * Shopware's login page forwards a logged-in customer to the finish page right away and shows
+     * everyone else the login first.
+     */
+    public function testLoginFinishUrlLetsTheLoginPageForwardToTheFinishPage(): void
+    {
+        $router = new FakeRouter('https://storefront.example/account/login');
+        $routeBuilder = new RouteBuilder($router, $this->createStorefrontRequestStack(), 'https://shop.example');
+
+        $routeBuilder->getLoginFinishUrl('order-1');
+
+        $this->assertSame('frontend.account.login.page', $router->getLastRouteName());
+        $this->assertSame([
+            'redirectTo' => 'frontend.checkout.finish.page',
+            'redirectParameters' => '{"orderId":"order-1"}',
+        ], $router->getLastParameters());
+    }
+
     private function createRouteBuilder(string $generatedUrl, RequestStack $requestStack, string $appUrl, ?string $shopDomain = ''): RouteBuilder
     {
         $router = new FakeRouter($generatedUrl);

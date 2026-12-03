@@ -21,6 +21,7 @@ final class FakeRouteBuilder implements RouteBuilderInterface
         private string $editOrderUrl = '',
         private string $paypalExpressRedirectUrl = '',
         private string $paypalExpressCancelUrl = '',
+        private string $loginFinishUrl = '',
     ) {
     }
 
@@ -72,6 +73,11 @@ final class FakeRouteBuilder implements RouteBuilderInterface
     public function getEditOrderUrl(string $orderId): string
     {
         return $this->editOrderUrl;
+    }
+
+    public function getLoginFinishUrl(string $orderId): string
+    {
+        return $this->loginFinishUrl;
     }
 
     public function getFinalizeUrl(string $paymentToken): string

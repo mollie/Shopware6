@@ -25,6 +25,8 @@ final class FakeOrderTransactionRepository extends EntityRepository implements O
 
     private ?OrderTransactionEntity $searchResult = null;
 
+    private OrderTransactionCollection $orderTransactions;
+
     /** @var list<Criteria> */
     private array $searchCriteria = [];
 
@@ -39,6 +41,7 @@ final class FakeOrderTransactionRepository extends EntityRepository implements O
 
     public function __construct()
     {
+        $this->orderTransactions = new OrderTransactionCollection();
     }
 
     /**
@@ -50,11 +53,20 @@ final class FakeOrderTransactionRepository extends EntityRepository implements O
         $this->searchResult = $transaction;
     }
 
+    /**
+     * The transactions of one order. A search by ids answers with the matching ones, any other
+     * search with all of them.
+     */
+    public function withOrderTransactions(OrderTransactionEntity ...$transactions): void
+    {
+        $this->orderTransactions = new OrderTransactionCollection($transactions);
+    }
+
     public function search(Criteria $criteria, Context $context): EntitySearchResult
     {
         $this->searchCriteria[] = $criteria;
 
-        $entities = new OrderTransactionCollection();
+        $entities = $this->findOrderTransactions($criteria);
         if ($this->searchResult instanceof OrderTransactionEntity) {
             $entities->add($this->searchResult);
         }
@@ -148,5 +160,17 @@ final class FakeOrderTransactionRepository extends EntityRepository implements O
         }
 
         return new IdSearchResult(count($data), $data, new Criteria(), $context);
+    }
+
+    private function findOrderTransactions(Criteria $criteria): OrderTransactionCollection
+    {
+        $ids = $criteria->getIds();
+        if (count($ids) === 0) {
+            return new OrderTransactionCollection($this->orderTransactions->getElements());
+        }
+
+        return $this->orderTransactions->filter(function (OrderTransactionEntity $transaction) use ($ids): bool {
+            return in_array($transaction->getId(), $ids, true);
+        });
     }
 }

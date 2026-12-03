@@ -6,14 +6,13 @@ namespace Mollie\Shopware\Component\Payment\ExpressComponents;
 use Mollie\Shopware\Component\Mollie\Session;
 use Mollie\Shopware\Component\Payment\ExpressComponents\Route\AbstractSessionWebhookRoute;
 use Mollie\Shopware\Component\Payment\ExpressComponents\Route\SessionWebhookRoute;
+use Mollie\Shopware\Component\Payment\Token\FinalizeUrlBuilder;
+use Mollie\Shopware\Component\Payment\Token\FinalizeUrlBuilderInterface;
 use Mollie\Shopware\Component\Router\RouteBuilder;
 use Mollie\Shopware\Component\Router\RouteBuilderInterface;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
 use Shopware\Core\Checkout\Order\OrderEntity;
-use Shopware\Core\Checkout\Payment\Cart\Token\JWTFactoryV2;
-use Shopware\Core\Checkout\Payment\Cart\Token\TokenFactoryInterfaceV2;
-use Shopware\Core\Checkout\Payment\Cart\Token\TokenStruct;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,9 +30,8 @@ final class PaymentFinalizer implements PaymentFinalizerInterface
         private SessionPaymentRepositoryInterface $sessionPaymentRepository,
         #[Autowire(service: SessionWebhookRoute::class)]
         private AbstractSessionWebhookRoute $sessionWebhookRoute,
-        /** @phpstan-ignore classConstant.deprecatedClass, parameter.deprecatedInterface */
-        #[Autowire(service: JWTFactoryV2::class)]
-        private TokenFactoryInterfaceV2 $tokenFactory,
+        #[Autowire(service: FinalizeUrlBuilder::class)]
+        private FinalizeUrlBuilderInterface $finalizeUrlBuilder,
         #[Autowire(service: RouteBuilder::class)]
         private RouteBuilderInterface $routeBuilder,
         private RequestStack $requestStack,
@@ -91,26 +89,16 @@ final class PaymentFinalizer implements PaymentFinalizerInterface
 
         $this->logger->info('Express components checkout continues with the Shopware finalize', $logData);
 
-        return $this->getFinalizeUrl($transaction, $finishUrls, $orderId, $contextToken);
+        return $this->getFinalizeUrl($transaction, $finishUrls, $order, $contextToken);
     }
 
-    private function getFinalizeUrl(OrderTransactionEntity $transaction, FinishUrls $finishUrls, string $orderId, string $contextToken): string
+    private function getFinalizeUrl(OrderTransactionEntity $transaction, FinishUrls $finishUrls, OrderEntity $order, string $contextToken): string
     {
-        /** @phpstan-ignore method.deprecatedClass, new.deprecatedClass */
-        $tokenStruct = new TokenStruct(
-            null,
-            null,
-            $transaction->getPaymentMethodId(),
-            $transaction->getId(),
-            $this->getFinishUrl($finishUrls, $orderId, $contextToken),
-            null,
-            $this->getErrorUrl($finishUrls, $orderId, $contextToken),
-        );
+        $orderId = $order->getId();
+        $finishUrl = $this->getFinishUrl($finishUrls, $orderId, $contextToken);
+        $errorUrl = $this->getErrorUrl($finishUrls, $orderId, $contextToken);
 
-        /** @phpstan-ignore method.deprecatedInterface */
-        $token = $this->tokenFactory->generateToken($tokenStruct);
-
-        return $this->routeBuilder->getFinalizeUrl($token);
+        return $this->finalizeUrlBuilder->build($transaction, $order->getSalesChannelId(), $finishUrl, $errorUrl);
     }
 
     /**

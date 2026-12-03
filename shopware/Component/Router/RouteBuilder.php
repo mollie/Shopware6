@@ -192,6 +192,18 @@ final class RouteBuilder implements RouteBuilderInterface
         return $this->router->generate('frontend.account.edit-order.page', ['orderId' => $orderId], RouterInterface::ABSOLUTE_URL);
     }
 
+    /**
+     * The customer may not be logged in; Shopware's login page then shows the login and forwards to
+     * the finish page afterwards, or forwards right away if logged in.
+     */
+    public function getLoginFinishUrl(string $orderId): string
+    {
+        return $this->router->generate('frontend.account.login.page', [
+            'redirectTo' => 'frontend.checkout.finish.page',
+            'redirectParameters' => (string) json_encode(['orderId' => $orderId]),
+        ], RouterInterface::ABSOLUTE_URL);
+    }
+
     public function getFinalizeUrl(string $paymentToken): string
     {
         $url = $this->router->generate('payment.finalize.transaction', ['_sw_payment_token' => $paymentToken], RouterInterface::ABSOLUTE_URL);

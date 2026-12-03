@@ -85,6 +85,19 @@ final class MollieOrderTransactionCollection
     }
 
     /**
+     * The newest transaction, but only when it failed - a payment link may then be paid for it again.
+     */
+    public function getLatestFailedTransaction(): ?OrderTransactionEntity
+    {
+        $latestTransaction = $this->findTransaction([], true, true, false);
+        if ($latestTransaction?->getStateMachineState()?->getTechnicalName() !== OrderTransactionStates::STATE_FAILED) {
+            return null;
+        }
+
+        return $latestTransaction;
+    }
+
+    /**
      * Returns the first transaction (by createdAt, newest first when $newestFirst) whose state is
      * in $states, or - when $exclude - the first whose state is not in $states. Falls back to the
      * newest transaction when nothing matches and $fallbackToNewest is set, otherwise to null.

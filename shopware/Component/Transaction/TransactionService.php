@@ -21,6 +21,7 @@ use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Event\EntityWrittenContainerEvent;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Filter\EqualsFilter;
 use Shopware\Core\System\Currency\CurrencyEntity;
 use Shopware\Core\System\SalesChannel\SalesChannelEntity;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -146,6 +147,30 @@ final class TransactionService implements TransactionServiceInterface
             $language,
             $deliveries
         );
+    }
+
+    /**
+     * The transaction a payment link pays: the newest one still awaiting payment, otherwise the newest
+     * one when it failed.
+     */
+    public function findPayableTransaction(string $orderId, Context $context): TransactionDataStruct
+    {
+        $criteria = new Criteria();
+        $criteria->addFilter(new EqualsFilter('orderId', $orderId));
+        $criteria->addAssociation('stateMachineState');
+
+        $transactions = $this->orderTransactionRepository->search($criteria, $context)->getEntities();
+        if (count($transactions) === 0) {
+            throw TransactionDataException::orderNotFound($orderId);
+        }
+
+        $transactionCollection = new MollieOrderTransactionCollection($transactions);
+        $transaction = $transactionCollection->getLatestPayableTransaction() ?? $transactionCollection->getLatestFailedTransaction();
+        if (! $transaction instanceof OrderTransactionEntity) {
+            throw TransactionDataException::noPayableTransaction($orderId);
+        }
+
+        return $this->findById($transaction->getId(), $context);
     }
 
     public function savePaymentExtension(string $transactionId, OrderEntity $order, Payment $payment, Context $context, ?MollieOrder $mollieOrder = null, bool $expressCheckout = false): EntityWrittenContainerEvent

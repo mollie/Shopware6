@@ -1,6 +1,7 @@
 # Unreleased
 - Added: Express Components respect the mandatory data protection checkbox on registration.
 - Added: Orders with product sets built by an app script can be paid with Mollie.
+- Added: Headless shops can let customers pay orders via the payment link.
 - Changed: ZUGFeRD and XRechnung invoices for Mollie payments pass validation even when card or account details are missing.
 - Changed: After paying via the payment link, customers log in themselves and then see the order confirmation.
 - Fixed: Card payments via Mollie Components no longer create duplicate orders when terms checkboxes are missing or the button is clicked twice.
