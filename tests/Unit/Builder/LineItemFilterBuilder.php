@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Mollie\Shopware\Unit\Builder;
 
+use Mollie\Shopware\Component\ItemFilter\Subscriber\ContainerLineItemSubscriber;
 use Mollie\Shopware\Component\ItemFilter\Subscriber\CustomizedProductsSubscriber;
 use Mollie\Shopware\Component\ItemFilter\Subscriber\DreiscProductSetSubscriber;
 use Mollie\Shopware\Component\ItemFilter\Subscriber\EasyCouponSubscriber;
@@ -36,6 +37,7 @@ final class LineItemFilterBuilder
         $eventDispatcher->addSubscriber(new GiftConfiguratorSubscriber());
         $eventDispatcher->addSubscriber(new EasyCouponSubscriber());
         $eventDispatcher->addSubscriber(new MoorlProductAccessoriesSubscriber());
+        $eventDispatcher->addSubscriber(new ContainerLineItemSubscriber());
 
         return new LineItemFilter($eventDispatcher, new FakeLogger());
     }

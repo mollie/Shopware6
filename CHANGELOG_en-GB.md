@@ -1,4 +1,5 @@
 # Unreleased
+- Added: Orders with product sets built by an app script can be paid with Mollie.
 - Changed: ZUGFeRD and XRechnung invoices for Mollie payments pass validation even when card or account details are missing.
 - Changed: After paying via the payment link, customers log in themselves and then see the order confirmation.
 - Fixed: Card payments via Mollie Components no longer create duplicate orders when terms checkboxes are missing or the button is clicked twice.
