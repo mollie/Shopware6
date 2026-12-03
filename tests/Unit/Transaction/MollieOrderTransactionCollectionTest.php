@@ -273,6 +273,37 @@ final class MollieOrderTransactionCollectionTest extends TestCase
         self::assertSame($open, $transactions->getLatestPayableTransaction());
     }
 
+    public function testTheNewestTransactionIsTheLatestFailedOne(): void
+    {
+        $olderOpen = $this->createTransaction('older-open', OrderTransactionStates::STATE_OPEN, 1000);
+        $newestFailed = $this->createTransaction('newest-failed', OrderTransactionStates::STATE_FAILED, 2000);
+
+        $transactions = new MollieOrderTransactionCollection(new OrderTransactionCollection([$newestFailed, $olderOpen]));
+
+        self::assertSame($newestFailed, $transactions->getLatestFailedTransaction());
+    }
+
+    /**
+     * Only the newest transaction counts: an older failed attempt must not revive an order whose
+     * latest transaction was cancelled.
+     */
+    public function testAnOlderFailedTransactionIsNotTheLatestFailedOne(): void
+    {
+        $olderFailed = $this->createTransaction('older-failed', OrderTransactionStates::STATE_FAILED, 1000);
+        $newestCancelled = $this->createTransaction('newest-cancelled', OrderTransactionStates::STATE_CANCELLED, 2000);
+
+        $transactions = new MollieOrderTransactionCollection(new OrderTransactionCollection([$olderFailed, $newestCancelled]));
+
+        self::assertNull($transactions->getLatestFailedTransaction());
+    }
+
+    public function testThereIsNoLatestFailedTransactionWithoutAnyTransaction(): void
+    {
+        $transactions = new MollieOrderTransactionCollection(new OrderTransactionCollection());
+
+        self::assertNull($transactions->getLatestFailedTransaction());
+    }
+
     private function createTransaction(string $id, string $state, int $createdAtTimestamp): OrderTransactionEntity
     {
         $transaction = new OrderTransactionEntity();

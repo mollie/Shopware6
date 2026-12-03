@@ -7,6 +7,7 @@ use Mollie\Shopware\Component\Mollie\Session;
 use Mollie\Shopware\Component\Payment\ExpressComponents\ExpressComponentsException;
 use Mollie\Shopware\Component\Payment\ExpressComponents\FinishUrls;
 use Mollie\Shopware\Component\Payment\ExpressComponents\PaymentFinalizer;
+use Mollie\Shopware\Component\Payment\Token\FinalizeUrlBuilder;
 use Mollie\Shopware\Unit\Fake\FakeLogger;
 use Mollie\Shopware\Unit\Fake\FakeSalesChannelContext;
 use Mollie\Shopware\Unit\Fake\FakeTokenFactory;
@@ -19,6 +20,7 @@ use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionColl
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
 use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Framework\Context;
+use Shopware\Core\Test\Stub\SystemConfigService\StaticSystemConfigService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -181,11 +183,14 @@ final class PaymentFinalizerTest extends TestCase
 
     private function createPaymentFinalizer(): PaymentFinalizer
     {
+        $routeBuilder = new FakeRouteBuilder(checkoutFinishUrl: 'https://shop.test/checkout/finish', editOrderUrl: 'https://shop.test/account/order/edit');
+        $finalizeUrlBuilder = new FinalizeUrlBuilder(new StaticSystemConfigService(), $routeBuilder, $this->tokenFactory);
+
         return new PaymentFinalizer(
             $this->sessionPaymentRepository,
             $this->sessionWebhookRoute,
-            $this->tokenFactory,
-            new FakeRouteBuilder(checkoutFinishUrl: 'https://shop.test/checkout/finish', editOrderUrl: 'https://shop.test/account/order/edit'),
+            $finalizeUrlBuilder,
+            $routeBuilder,
             $this->requestStack,
             $this->logger
         );
@@ -196,6 +201,7 @@ final class PaymentFinalizerTest extends TestCase
         $order = new OrderEntity();
         $order->setId('order-1');
         $order->setOrderNumber('10001');
+        $order->setSalesChannelId('sales-channel-1');
         $order->setTransactions(new OrderTransactionCollection($transactions));
 
         return $order;

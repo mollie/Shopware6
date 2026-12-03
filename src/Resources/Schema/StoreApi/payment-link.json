@@ -1,0 +1,89 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Mollie Payment Link Endpoint",
+    "description": "Endpoint to pay an existing order via a Mollie payment link.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/mollie/payment-link/{orderId}": {
+      "post": {
+        "tags": [
+          "Mollie",
+          "Payment Link"
+        ],
+        "summary": "Create Mollie Payment Link",
+        "description": "Creates or updates the Mollie payment link of the order and returns the URL to redirect the customer to. If the order already has an open Mollie payment, its checkout URL is returned instead.",
+        "operationId": "createMolliePaymentLink",
+        "parameters": [
+          {
+            "name": "orderId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The order ID."
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "finishUrl": {
+                    "type": "string",
+                    "description": "URL the customer is sent to after a successful payment. The placeholders {orderId} and {contextToken} are replaced. Defaults to the storefront finish page."
+                  },
+                  "errorUrl": {
+                    "type": "string",
+                    "description": "URL the customer is sent to after a failed payment. The placeholders {orderId} and {contextToken} are replaced. Defaults to the storefront edit order page."
+                  }
+                },
+                "example": {
+                  "finishUrl": "https://frontend.example.com/checkout/finish/{orderId}",
+                  "errorUrl": "https://frontend.example.com/account/order/edit/{orderId}"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "URL to redirect the customer to.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "redirectUrl": {
+                      "type": "string",
+                      "description": "The Mollie payment link or checkout URL."
+                    },
+                    "apiAlias": {
+                      "type": "string",
+                      "example": "mollie_payments_payment_link"
+                    }
+                  },
+                  "required": ["redirectUrl", "apiAlias"],
+                  "example": {
+                    "redirectUrl": "https://payment-links.mollie.com/payment/abc123",
+                    "apiAlias": "mollie_payments_payment_link"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The order cannot be paid. Error codes: NO_PAYABLE_TRANSACTION, PAYMENT_LINK_NO_MOLLIE_PAYMENT_METHOD, PAYMENT_LINK_ALREADY_PAID."
+          },
+          "404": {
+            "description": "The order was not found. Error code: TRANSACTION_ORDER_NOT_FOUND."
+          }
+        }
+      }
+    }
+  }
+}

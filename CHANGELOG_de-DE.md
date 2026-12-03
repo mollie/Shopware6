@@ -1,6 +1,7 @@
 # Unreleased
 - Hinzugefügt: Express Components berücksichtigen die Pflicht-Checkbox für den Datenschutz bei der Registrierung.
 - Hinzugefügt: Bestellungen mit Produkt-Sets, die per App-Skript zusammengestellt werden, lassen sich mit Mollie bezahlen.
+- Hinzugefügt: Headless-Shops können Bestellungen über den Bezahllink bezahlen lassen.
 - Geändert: ZUGFeRD- und XRechnung-Rechnungen zu Mollie-Zahlungen bestehen die Validierung, auch wenn Karten- oder Kontodaten fehlen.
 - Geändert: Nach der Zahlung über den Bezahllink meldet sich der Kunde selbst an und sieht danach die Bestellbestätigung.
 - Behoben: Kreditkartenzahlungen über Mollie Components legen keine doppelten Bestellungen mehr an, wenn AGB-Häkchen fehlen oder doppelt geklickt wird.

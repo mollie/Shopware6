@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Mollie\Shopware\Component\Payment\MethodRemover;
 
 use Mollie\Shopware\Component\PaymentLink\Controller\PaymentLinkController;
+use Mollie\Shopware\Component\PaymentLink\Route\PaymentLinkRoute;
 use Shopware\Core\Checkout\Payment\SalesChannel\AbstractPaymentMethodRoute;
 use Shopware\Core\Checkout\Payment\SalesChannel\PaymentMethodRoute;
 use Shopware\Core\Checkout\Payment\SalesChannel\PaymentMethodRouteResponse;
@@ -115,6 +116,7 @@ class RemovePaymentMethodRoute extends AbstractPaymentMethodRoute
                 CheckoutController::class,
                 AccountOrderController::class,
                 PaymentLinkController::class,
+                PaymentLinkRoute::class,
             ]
         );
     }
