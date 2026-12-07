@@ -1,4 +1,6 @@
 # Unreleased
+
+# 5.11.0
 - Added: Express Components respect the mandatory data protection checkbox on registration.
 - Added: Orders with product sets built by an app script can be paid with Mollie.
 - Added: Headless shops can let customers pay orders via the payment link.
