@@ -283,6 +283,24 @@ final class AddressTest extends TestCase
         $this->assertSame('', $address->getPhone());
     }
 
+    public function testPhoneIsKeptAsEnteredAndOnlyThePayloadIsNormalized(): void
+    {
+        $address = new Address('john@example.com', 'Mr.', 'John', 'Doe', 'Main Street 1', '12345', 'Vilnius', 'LT');
+        $address->setPhone(' 8 612 34567 ');
+
+        $this->assertSame('8 612 34567', $address->getPhone());
+        $this->assertSame('+37061234567', $address->jsonSerialize()['phone']);
+    }
+
+    public function testUnconvertiblePhoneIsKeptButLeftOutOfThePayload(): void
+    {
+        $address = new Address('john@example.com', 'Mr.', 'John', 'Doe', 'Main Street 1', '12345', 'Berlin', 'DE');
+        $address->setPhone('call me maybe');
+
+        $this->assertSame('call me maybe', $address->getPhone());
+        $this->assertArrayNotHasKey('phone', $address->jsonSerialize());
+    }
+
     public function testRegisterFormArrayUsesShopwareFieldNames(): void
     {
         $address = new Address('john@example.com', 'Mr.', 'John', 'Doe', 'Main Street 1', '12345', 'Berlin', 'DE');

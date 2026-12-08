@@ -87,7 +87,7 @@ final class PayRoute extends AbstractPayRoute
             'hasCity' => $shippingAddress->getCity() !== '',
             'countryCode' => $shippingAddress->getCountry(),
             'hasPhone' => (string) $request->get('phone', '') !== '',
-            'hasValidPhone' => $shippingAddress->getPhone() !== '',
+            'hasValidPhone' => $shippingAddress->getE164Phone() !== '',
             'hasSeparateBillingAddress' => $billingAddress->getId() !== $shippingAddress->getId(),
             'acceptedDataProtection' => $acceptedDataProtection,
         ];
