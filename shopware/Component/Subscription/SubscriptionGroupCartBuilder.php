@@ -11,7 +11,6 @@ use Shopware\Core\Checkout\Cart\Order\OrderConverter;
 use Shopware\Core\Checkout\Cart\SalesChannel\CartService as SalesChannelCartService;
 use Shopware\Core\Checkout\Order\Aggregate\OrderLineItem\OrderLineItemCollection;
 use Shopware\Core\Checkout\Order\OrderEntity;
-use Shopware\Core\Content\Product\Cart\ProductCartProcessor;
 use Shopware\Core\Content\Product\Cart\ProductOutOfStockError;
 use Shopware\Core\Content\Product\Cart\ProductStockReachedError;
 use Shopware\Core\Framework\Context;
@@ -20,6 +19,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final class SubscriptionGroupCartBuilder implements SubscriptionGroupCartBuilderInterface
 {
+    // ProductCartProcessor::SKIP_PRODUCT_STOCK_VALIDATION is deprecated, CheckoutPermissions only exists since 6.7
+    private const SKIP_PRODUCT_STOCK_VALIDATION = 'skipProductStockValidation';
+
     public function __construct(
         #[Autowire(service: LineItemAnalyzer::class)]
         private readonly LineItemAnalyzerInterface $lineItemAnalyzer,
@@ -50,7 +52,7 @@ final class SubscriptionGroupCartBuilder implements SubscriptionGroupCartBuilder
 
         // the converter defaults to the admin-edit permissions, which include skipCartPersistence;
         // a persisted cart like in the storefront; skip stock validation, the order already reduced the stock
-        $permissions = [ProductCartProcessor::SKIP_PRODUCT_STOCK_VALIDATION => true];
+        $permissions = [self::SKIP_PRODUCT_STOCK_VALIDATION => true];
         if ($validateStock) {
             $permissions = [];
         }
