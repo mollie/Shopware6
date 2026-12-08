@@ -237,6 +237,26 @@ Feature: Subscription
     And the subscription status is "active"
     And the subscription amount is "23.99"
 
+  Scenario Outline: a closeout subscription product keeps the ordered quantity although the order used up the stock
+    Given payment method "eps" exists and active
+    And i select "DE" as billing country
+    And i select "EUR" as currency
+    And i select "mollie_fixture_shipment" as shipping method
+    And product "MOL_SUB_8" has stock "<stock>"
+    And product "MOL_SUB_8" with quantity "2" is in cart
+    When i start checkout with payment method "eps"
+    And select payment status "paid"
+    Then i see success page
+    And order payment status is "paid"
+    And order total is "42.99"
+    And the subscription status is "active"
+    And the subscription amount is "42.99"
+
+    Examples:
+      | stock |
+      | 2     |
+      | 3     |
+
   Scenario: a subscription product that allows one-time purchase, bought as a one-off via PayPal, is a normal order without any subscription
     Given payment method "paypal" exists and active
     And i select "DE" as billing country

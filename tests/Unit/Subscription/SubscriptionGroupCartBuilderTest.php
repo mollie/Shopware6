@@ -115,6 +115,16 @@ final class SubscriptionGroupCartBuilderTest extends TestCase
         $this->assertArrayNotHasKey('skipCartPersistence', $permissions);
     }
 
+    public function testTheGroupCartSkipsTheStockValidationSoClearanceProductsKeepTheOrderedQuantity(): void
+    {
+        $order = $this->order([$this->subscriptionLineItem('line-1', 'product-1', 2, new Interval(1, IntervalUnit::MONTHS))]);
+
+        $this->builder()->buildGroupCart($order, self::MONTHLY, Context::createDefaultContext());
+
+        $permissions = $this->orderConverter->getLastOverrideOptions()[SalesChannelContextService::PERMISSIONS];
+        $this->assertTrue($permissions['skipProductStockValidation']);
+    }
+
     /**
      * A customer who changed their address before the renewal must be charged and delivered at the
      * new one, not the one on the original order.

@@ -10,6 +10,7 @@ use Shopware\Core\Checkout\Cart\Order\OrderConverter;
 use Shopware\Core\Checkout\Cart\SalesChannel\CartService as SalesChannelCartService;
 use Shopware\Core\Checkout\Order\Aggregate\OrderLineItem\OrderLineItemCollection;
 use Shopware\Core\Checkout\Order\OrderEntity;
+use Shopware\Core\Content\Product\Cart\ProductCartProcessor;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\System\SalesChannel\Context\SalesChannelContextService;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -45,8 +46,10 @@ final class SubscriptionGroupCartBuilder implements SubscriptionGroupCartBuilder
 
         $overrideOptions = [
             // the converter defaults to the admin-edit permissions, which include skipCartPersistence;
-            // an empty set gives a persisted cart like in the storefront
-            SalesChannelContextService::PERMISSIONS => [],
+            // a persisted cart like in the storefront; skip stock validation, the order already reduced the stock
+            SalesChannelContextService::PERMISSIONS => [
+                ProductCartProcessor::SKIP_PRODUCT_STOCK_VALIDATION => true,
+            ],
         ];
 
         if ($addresses !== null) {

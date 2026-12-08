@@ -295,6 +295,17 @@ final class SubscriptionContext extends ShopwareContext
         ]], $context);
     }
 
+    #[Given('product :arg1 has stock :arg2')]
+    public function productHasStock(string $productNumber, int $stock): void
+    {
+        $context = $this->getCurrentSalesChannelContext()->getContext();
+        $product = $this->getProductByNumber($productNumber, $context);
+
+        /** @var EntityRepository $productRepository */
+        $productRepository = $this->getContainer()->get('product.repository');
+        $productRepository->update([['id' => $product->getId(), 'stock' => $stock]], $context);
+    }
+
     /**
      * Restore subscription fixture prices the test mutated. Behat does not wrap
      * scenarios in DB transactions like PHPUnit does, so price changes leak
