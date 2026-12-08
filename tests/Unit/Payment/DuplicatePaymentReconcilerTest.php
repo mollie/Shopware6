@@ -40,7 +40,7 @@ final class DuplicatePaymentReconcilerTest extends TestCase
             $this->buildTransaction('old', 'tr_old'),
         );
 
-        $reconciler->reconcile($order, 'current', new Context(new SystemSource()));
+        $reconciler->reconcile($order, 'current', 'tr_current', new Context(new SystemSource()));
 
         $this->assertCount(1, $refundGateway->getCreatedRefunds());
         $this->assertSame([], $gateway->getCancelledPaymentIds());
@@ -68,7 +68,7 @@ final class DuplicatePaymentReconcilerTest extends TestCase
             $this->buildTransaction('old', 'tr_old'),
         );
 
-        $reconciler->reconcile($order, 'current', new Context(new SystemSource()));
+        $reconciler->reconcile($order, 'current', 'tr_current', new Context(new SystemSource()));
 
         $this->assertSame(['tr_old'], $gateway->getCancelledPaymentIds());
         $this->assertCount(0, $refundGateway->getCreatedRefunds());
@@ -90,7 +90,7 @@ final class DuplicatePaymentReconcilerTest extends TestCase
             $this->buildTransaction('old', 'tr_old', 'ord_old'),
         );
 
-        $reconciler->reconcile($order, 'current', new Context(new SystemSource()));
+        $reconciler->reconcile($order, 'current', 'tr_current', new Context(new SystemSource()));
 
         $this->assertSame(['ord_old'], $gateway->getCancelledOrderIds());
         $this->assertSame([], $gateway->getCancelledPaymentIds());
@@ -113,7 +113,7 @@ final class DuplicatePaymentReconcilerTest extends TestCase
             $this->buildTransaction('old', 'tr_old', '', true),
         );
 
-        $reconciler->reconcile($order, 'current', new Context(new SystemSource()));
+        $reconciler->reconcile($order, 'current', 'tr_current', new Context(new SystemSource()));
 
         $this->assertCount(0, $refundGateway->getCreatedRefunds());
         $this->assertCount(0, $transactionRepository->getUpserts());
@@ -139,7 +139,7 @@ final class DuplicatePaymentReconcilerTest extends TestCase
             $this->buildTransaction('old', 'tr_old'),
         );
 
-        $reconciler->reconcile($order, 'current', new Context(new SystemSource()));
+        $reconciler->reconcile($order, 'current', 'tr_current', new Context(new SystemSource()));
 
         $this->assertCount(0, $refundGateway->getCreatedRefunds());
         $this->assertSame([], $gateway->getCancelledPaymentIds());
@@ -167,7 +167,7 @@ final class DuplicatePaymentReconcilerTest extends TestCase
             $this->buildTransaction('old', 'tr_old'),
         );
 
-        $reconciler->reconcile($order, 'current', new Context(new SystemSource()));
+        $reconciler->reconcile($order, 'current', 'tr_current', new Context(new SystemSource()));
 
         $this->assertCount(0, $refundGateway->getCreatedRefunds());
     }
@@ -190,7 +190,7 @@ final class DuplicatePaymentReconcilerTest extends TestCase
             $this->buildTransaction('old', 'tr_old'),
         );
 
-        $reconciler->reconcile($order, 'current', new Context(new SystemSource()));
+        $reconciler->reconcile($order, 'current', 'tr_current', new Context(new SystemSource()));
 
         $this->assertCount(0, $transactionRepository->getUpserts());
     }
@@ -211,7 +211,7 @@ final class DuplicatePaymentReconcilerTest extends TestCase
 
         $order = $this->buildOrder($this->buildTransaction('current', 'tr_current'), $foreign);
 
-        $reconciler->reconcile($order, 'current', new Context(new SystemSource()));
+        $reconciler->reconcile($order, 'current', 'tr_current', new Context(new SystemSource()));
 
         $this->assertSame(0, $gateway->getCallCount('getPayment'));
         $this->assertCount(0, $transactionRepository->getUpserts());
@@ -229,7 +229,7 @@ final class DuplicatePaymentReconcilerTest extends TestCase
         $order->setOrderNumber('10001');
         $order->setSalesChannelId('sales-channel-id');
 
-        $reconciler->reconcile($order, 'current', new Context(new SystemSource()));
+        $reconciler->reconcile($order, 'current', 'tr_current', new Context(new SystemSource()));
 
         $this->assertSame(0, $gateway->getCallCount('getPayment'));
         $this->assertCount(0, $transactionRepository->getUpserts());
@@ -253,11 +253,37 @@ final class DuplicatePaymentReconcilerTest extends TestCase
 
         $order = $this->buildOrder($this->buildTransaction('current', 'tr_current'), $old);
 
-        $reconciler->reconcile($order, 'current', new Context(new SystemSource()));
+        $reconciler->reconcile($order, 'current', 'tr_current', new Context(new SystemSource()));
 
         $upserts = $transactionRepository->getUpserts();
         $this->assertCount(1, $upserts);
         $this->assertSame(['reconciled' => true], $upserts[0]['customFields'][Mollie::EXTENSION]);
+    }
+
+    /**
+     * A legacy repair could store the paid payment on an older transaction too. That payment is the
+     * current one and must never be refunded as a duplicate.
+     */
+    public function testATransactionSharingTheCurrentPaymentIsNotRefunded(): void
+    {
+        $live = new Payment('tr_current');
+        $live->setStatus(PaymentStatus::PAID);
+        $live->setAmount(new Money(10.0, 'EUR'));
+
+        $gateway = new FakeGateway('', $live);
+        $refundGateway = new FakeRefundGateway();
+        $transactionRepository = new FakeOrderTransactionRepository();
+        $reconciler = new DuplicatePaymentReconciler($gateway, $refundGateway, $transactionRepository, new NullLogger());
+
+        $order = $this->buildOrder(
+            $this->buildTransaction('current', 'tr_current'),
+            $this->buildTransaction('old', 'tr_current'),
+        );
+
+        $reconciler->reconcile($order, 'current', 'tr_current', new Context(new SystemSource()));
+
+        $this->assertSame(0, $gateway->getCallCount('getPayment'));
+        $this->assertCount(0, $refundGateway->getCreatedRefunds());
     }
 
     private function buildOrder(OrderTransactionEntity ...$transactions): OrderEntity

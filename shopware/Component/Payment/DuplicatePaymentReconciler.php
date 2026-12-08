@@ -54,7 +54,7 @@ final class DuplicatePaymentReconciler implements DuplicatePaymentReconcilerInte
     ) {
     }
 
-    public function reconcile(OrderEntity $order, string $currentTransactionId, Context $context): void
+    public function reconcile(OrderEntity $order, string $currentTransactionId, string $currentPaymentId, Context $context): void
     {
         $currentTransactionId = strtolower($currentTransactionId);
         $orderNumber = (string) $order->getOrderNumber();
@@ -65,6 +65,8 @@ final class DuplicatePaymentReconciler implements DuplicatePaymentReconcilerInte
             return;
         }
 
+        // The paid payment itself must never be touched, even when another transaction points to it.
+        $seenPaymentIds = [$currentPaymentId => true];
         $upsertData = [];
         foreach ($transactions as $transaction) {
             if (strtolower($transaction->getId()) === $currentTransactionId) {
@@ -81,6 +83,16 @@ final class DuplicatePaymentReconciler implements DuplicatePaymentReconcilerInte
             if ($payment->isReconciled()) {
                 continue;
             }
+
+            if (isset($seenPaymentIds[$payment->getId()])) {
+                $this->logger->info('Transaction shares its Mollie payment with another transaction, skipping', [
+                    'orderNumber' => $orderNumber,
+                    'transactionId' => $transaction->getId(),
+                    'molliePaymentId' => $payment->getId(),
+                ]);
+                continue;
+            }
+            $seenPaymentIds[$payment->getId()] = true;
 
             if ($this->reconcilePayment($payment->getId(), (string) $payment->getOrderId(), $orderNumber, $salesChannelId)) {
                 $upsertData[] = $this->buildReconciledUpsert($transaction);

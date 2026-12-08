@@ -1,4 +1,5 @@
 # Unreleased
+- Fixed: Paid payments are no longer refunded as duplicates after a payment method switch.
 
 # 5.11.0
 - Added: Express Components respect the mandatory data protection checkbox on registration.
