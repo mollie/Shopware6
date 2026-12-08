@@ -1,5 +1,6 @@
 # Unreleased
 - Behoben: Bezahlte Zahlungen werden nach Zahlungsartwechsel nicht mehr als Doppelzahlung erstattet.
+- Behoben: Apple Pay Direct legt den Kunden auch an, wenn Apple Pay kein Land in der Rechnungsadresse liefert.
 
 # 5.11.0
 - Hinzugefügt: Express Components berücksichtigen die Pflicht-Checkbox für den Datenschutz bei der Registrierung.

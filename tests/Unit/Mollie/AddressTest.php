@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity;
 use Shopware\Core\System\Country\CountryEntity;
+use Symfony\Component\HttpFoundation\Request;
 
 #[CoversClass(Address::class)]
 final class AddressTest extends TestCase
@@ -504,6 +505,70 @@ final class AddressTest extends TestCase
         $this->assertSame('Müller & Söhne GmbH', $actual->getOrganizationName());
     }
 
+    public function testCanCreateFromRequest(): void
+    {
+        $actual = Address::fromRequest($this->getApplePayRequest());
+
+        $this->assertSame('fake@unit.test', $actual->getEmail());
+        $this->assertSame('Tester', $actual->getGivenName());
+        $this->assertSame('Test', $actual->getFamilyName());
+        $this->assertSame('Test Street 1', $actual->getStreetAndNumber());
+        $this->assertSame('12345', $actual->getPostalCode());
+        $this->assertSame('Test City', $actual->getCity());
+        $this->assertSame('DE', $actual->getCountry());
+        $this->assertSame('+491701234567', $actual->getPhone());
+    }
+
+    public function testBillingFromRequestWithoutStreetIsShippingAddress(): void
+    {
+        $request = $this->getApplePayRequest();
+        $shippingAddress = Address::fromRequest($request);
+
+        $this->assertSame($shippingAddress, Address::fromBillingRequest($request, $shippingAddress));
+    }
+
+    public function testCanCreateBillingFromRequest(): void
+    {
+        $request = $this->getApplePayRequest([
+            'billingFirstname' => 'Billing',
+            'billingLastname' => 'Person',
+            'billingStreet' => 'Billing Street 2',
+            'billingPostalCode' => '1010',
+            'billingCity' => 'Vienna',
+            'billingCountryCode' => 'AT',
+        ]);
+
+        $actual = Address::fromBillingRequest($request, Address::fromRequest($request));
+
+        $this->assertSame('fake@unit.test', $actual->getEmail());
+        $this->assertSame('Billing', $actual->getGivenName());
+        $this->assertSame('Person', $actual->getFamilyName());
+        $this->assertSame('Billing Street 2', $actual->getStreetAndNumber());
+        $this->assertSame('1010', $actual->getPostalCode());
+        $this->assertSame('Vienna', $actual->getCity());
+        $this->assertSame('AT', $actual->getCountry());
+        $this->assertSame('+491701234567', $actual->getPhone());
+    }
+
+    public function testBillingFromRequestFallsBackToShippingForEmptyValues(): void
+    {
+        $request = $this->getApplePayRequest([
+            'billingFirstname' => '',
+            'billingLastname' => ' ',
+            'billingStreet' => 'Billing Street 2',
+            'billingPostalCode' => '1010',
+            'billingCity' => 'Vienna',
+            'billingCountryCode' => '',
+        ]);
+
+        $actual = Address::fromBillingRequest($request, Address::fromRequest($request));
+
+        $this->assertSame('Tester', $actual->getGivenName());
+        $this->assertSame('Test', $actual->getFamilyName());
+        $this->assertSame('Billing Street 2', $actual->getStreetAndNumber());
+        $this->assertSame('DE', $actual->getCountry());
+    }
+
     /**
      * Shopware's setCountry() is not nullable, so a missing country is modelled by never assigning
      * one - not by assigning null.
@@ -524,5 +589,22 @@ final class AddressTest extends TestCase
         }
 
         return $customerAddress;
+    }
+
+    /**
+     * @param array<string, string> $billing
+     */
+    private function getApplePayRequest(array $billing = []): Request
+    {
+        return new Request([], array_merge([
+            'email' => 'fake@unit.test',
+            'firstname' => 'Tester',
+            'lastname' => 'Test',
+            'street' => 'Test Street 1',
+            'postalCode' => '12345',
+            'city' => 'Test City',
+            'countryCode' => 'DE',
+            'phone' => '+491701234567',
+        ], $billing));
     }
 }

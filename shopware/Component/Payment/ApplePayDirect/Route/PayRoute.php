@@ -73,31 +73,20 @@ final class PayRoute extends AbstractPayRoute
             throw ApplePayDirectException::paymentTokenNotFound();
         }
 
-        $email = (string) $request->get('email', '');
-        $firstname = (string) $request->get('firstname', '');
-        $lastname = (string) $request->get('lastname', '');
-        $street = (string) $request->get('street', '');
-        $zipcode = (string) $request->get('postalCode', '');
-        $city = (string) $request->get('city', '');
-        $countryCode = (string) $request->get('countryCode', '');
-        $phone = (string) $request->get('phone', '');
         $acceptedDataProtection = (int) $request->get('acceptedDataProtection', '0') === 1;
 
-        $shippingAddress = new Address($email, '', $firstname, $lastname, $street, $zipcode, $city, $countryCode);
-        if (mb_strlen($phone) > 0) {
-            $shippingAddress->setPhone($phone);
-        }
-        $billingAddress = $this->getBillingAddress($request, $shippingAddress);
+        $shippingAddress = Address::fromRequest($request);
+        $billingAddress = Address::fromBillingRequest($request, $shippingAddress);
 
         $logData['request'] = [
-            'hasEmail' => $email !== '',
-            'hasFirstname' => $firstname !== '',
-            'hasLastname' => $lastname !== '',
-            'hasStreet' => $street !== '',
-            'hasPostalCode' => $zipcode !== '',
-            'hasCity' => $city !== '',
-            'countryCode' => $countryCode,
-            'hasPhone' => $phone !== '',
+            'hasEmail' => $shippingAddress->getEmail() !== '',
+            'hasFirstname' => $shippingAddress->getGivenName() !== '',
+            'hasLastname' => $shippingAddress->getFamilyName() !== '',
+            'hasStreet' => $shippingAddress->getStreetAndNumber() !== '',
+            'hasPostalCode' => $shippingAddress->getPostalCode() !== '',
+            'hasCity' => $shippingAddress->getCity() !== '',
+            'countryCode' => $shippingAddress->getCountry(),
+            'hasPhone' => (string) $request->get('phone', '') !== '',
             'hasValidPhone' => $shippingAddress->getPhone() !== '',
             'hasSeparateBillingAddress' => $billingAddress->getId() !== $shippingAddress->getId(),
             'acceptedDataProtection' => $acceptedDataProtection,
@@ -168,29 +157,5 @@ final class PayRoute extends AbstractPayRoute
 
         /** @phpstan-ignore shopware.noEmptyResponse */
         return new PayResponse(true, $redirectUrl, '', $orderId,$salesChannelContext);
-    }
-
-    private function getBillingAddress(Request $request, Address $shippingAddress): Address
-    {
-        $street = (string) $request->get('billingStreet', '');
-        if ($street === '') {
-            return $shippingAddress;
-        }
-
-        $billingAddress = new Address(
-            $shippingAddress->getEmail(),
-            '',
-            (string) $request->get('billingFirstname', $shippingAddress->getGivenName()),
-            (string) $request->get('billingLastname', $shippingAddress->getFamilyName()),
-            $street,
-            (string) $request->get('billingPostalCode', ''),
-            (string) $request->get('billingCity', ''),
-            (string) $request->get('billingCountryCode', $shippingAddress->getCountry()),
-        );
-        if ($shippingAddress->getPhone() !== '') {
-            $billingAddress->setPhone($shippingAddress->getPhone());
-        }
-
-        return $billingAddress;
     }
 }
