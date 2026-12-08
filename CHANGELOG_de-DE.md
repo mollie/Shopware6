@@ -1,4 +1,5 @@
 # Unreleased
+- Behoben: Bezahlte Zahlungen werden nach Zahlungsartwechsel nicht mehr als Doppelzahlung erstattet.
 
 # 5.11.0
 - Hinzugefügt: Express Components berücksichtigen die Pflicht-Checkbox für den Datenschutz bei der Registrierung.

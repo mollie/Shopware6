@@ -28,7 +28,7 @@ final class DuplicatePaymentSubscriber implements EventSubscriberInterface
 
     public function onPaidWebhook(WebhookStatusPaidEvent $event): void
     {
-        $currentTransactionId = $event->getPayment()->getShopwareTransaction()->getId();
-        $this->reconciler->reconcile($event->getOrder(), $currentTransactionId, $event->getContext());
+        $payment = $event->getPayment();
+        $this->reconciler->reconcile($event->getOrder(), $payment->getShopwareTransaction()->getId(), $payment->getId(), $event->getContext());
     }
 }

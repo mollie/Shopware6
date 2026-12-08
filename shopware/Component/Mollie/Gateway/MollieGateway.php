@@ -23,6 +23,7 @@ use Mollie\Shopware\Component\Mollie\Profile;
 use Mollie\Shopware\Component\Mollie\Shipment;
 use Mollie\Shopware\Component\Mollie\Terminal;
 use Mollie\Shopware\Component\Mollie\TerminalCollection;
+use Mollie\Shopware\Component\Transaction\MollieOrderTransactionCollection;
 use Mollie\Shopware\Component\Transaction\TransactionService;
 use Mollie\Shopware\Component\Transaction\TransactionServiceInterface;
 use Mollie\Shopware\Mollie;
@@ -535,9 +536,15 @@ final class MollieGateway implements MollieGatewayInterface
             return null;
         }
         $transactionCustomFields = $transaction->getCustomFields()[Mollie::EXTENSION] ?? [];
-        $mollieOrderId = (string) ($customFields['order_id'] ?? '');
+        $mollieOrderId = (string) ($transactionCustomFields['order_id'] ?? $transactionCustomFields['orderId'] ?? '');
         if ($mollieOrderId === '') {
-            $mollieOrderId = (string) ($transactionCustomFields['order_id'] ?? $transactionCustomFields['orderId'] ?? '');
+            // The order-level Mollie order belongs to the latest attempt only, never to a superseded transaction.
+            if ((new MollieOrderTransactionCollection($order->getTransactions()))->hasNewerTransactionThan($transaction)) {
+                $this->logger->info('Superseded transaction has no own mollie order id, not using the one of the order', $logData);
+
+                return null;
+            }
+            $mollieOrderId = (string) ($customFields['order_id'] ?? '');
         }
         $returnUrl = $customFields['transactionReturnUrl'] ?? null;
         if ($mollieOrderId === '' || $returnUrl === null || $returnUrl === '') {

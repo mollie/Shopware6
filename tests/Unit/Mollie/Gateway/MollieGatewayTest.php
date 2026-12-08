@@ -23,6 +23,7 @@ use Mollie\Shopware\Component\Mollie\Payment;
 use Mollie\Shopware\Component\Mollie\PaymentHydrator;
 use Mollie\Shopware\Component\Mollie\ShippingItem;
 use Mollie\Shopware\Component\Mollie\ShippingItemCollection;
+use Mollie\Shopware\Mollie;
 use Mollie\Shopware\Unit\Mollie\Fake\FakeClient;
 use Mollie\Shopware\Unit\Mollie\Fake\FakeClientFactory;
 use Mollie\Shopware\Unit\Transaction\Fake\FakeTransactionService;
@@ -31,6 +32,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionCollection;
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
+use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Api\Context\SystemSource;
 use Shopware\Core\Framework\Context;
@@ -500,6 +504,29 @@ final class MollieGatewayTest extends TestCase
 
         $this->assertSame('ord_legacy', $payment->getOrderId());
         $this->assertSame('payment/finalize', $payment->getFinalizeUrl());
+    }
+
+    public function testSupersededLegacyTransactionDoesNotTakeOverThePaymentOfTheOrder(): void
+    {
+        $transactionService = new FakeTransactionService();
+        $gateway = $this->makeGateway(new FakeClient('mollieTestId', 'paid', embed: true), $transactionService);
+
+        $old = new OrderTransactionEntity();
+        $old->setId('old');
+        $old->setCreatedAt(new \DateTimeImmutable('2026-11-07 10:00:00'));
+        $newer = new OrderTransactionEntity();
+        $newer->setId('newer');
+        $newer->setCreatedAt(new \DateTimeImmutable('2026-11-07 10:05:00'));
+
+        $order = new OrderEntity();
+        $order->setOrderNumber('10000');
+        $order->setSalesChannelId(Defaults::SALES_CHANNEL_TYPE_STOREFRONT);
+        $order->setCustomFields([Mollie::EXTENSION => ['order_id' => 'ord_legacy', 'transactionReturnUrl' => 'payment/finalize']]);
+        $order->setTransactions(new OrderTransactionCollection([$old, $newer]));
+
+        $this->assertNull($gateway->repairLegacyTransaction($old, $order, new Context(new SystemSource())));
+        $this->assertNotNull($gateway->repairLegacyTransaction($newer, $order, new Context(new SystemSource())));
+        $this->assertCount(1, $transactionService->getSavedPaymentExtensions());
     }
 
     public function testRepairedPaymentIsPersistedOnTheTransaction(): void

@@ -13,5 +13,5 @@ interface DuplicatePaymentReconcilerInterface
      * order's other transactions (identified by their live Mollie status) so only the just-paid
      * transaction stays settled, and flag the handled transactions so later runs skip them.
      */
-    public function reconcile(OrderEntity $order, string $currentTransactionId, Context $context): void;
+    public function reconcile(OrderEntity $order, string $currentTransactionId, string $currentPaymentId, Context $context): void;
 }
