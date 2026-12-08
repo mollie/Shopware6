@@ -1,7 +1,10 @@
 # Unreleased
+- Hinzugefügt: Bei Abo-Verlängerungen können Abverkaufsprodukte ohne Bestand weggelassen und dem Kunden erstattet werden.
+- Geändert: Verlängerungsbestellungen entstehen erst, wenn Mollie die Zahlung abgeschlossen hat, etwa bei SEPA-Lastschrift.
 - Geändert: Telefonnummern ohne Ländervorwahl werden für alle Mollie-Länder umgewandelt und bleiben beim Kunden wie eingegeben.
 - Behoben: Bezahlte Zahlungen werden nach Zahlungsartwechsel nicht mehr als Doppelzahlung erstattet.
 - Behoben: Apple Pay Direct legt den Kunden auch an, wenn Apple Pay kein Land in der Rechnungsadresse liefert.
+- Behoben: Abos mit Abverkaufsprodukten werden auch aktiviert, wenn der Kauf den letzten Bestand verbraucht.
 
 # 5.11.0
 - Hinzugefügt: Express Components berücksichtigen die Pflicht-Checkbox für den Datenschutz bei der Registrierung.

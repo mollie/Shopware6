@@ -9,6 +9,8 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Doctrine\DBAL\Connection;
 use Mollie\Shopware\Behat\Storage;
+use Mollie\Shopware\Component\Mollie\Gateway\RefundGateway;
+use Mollie\Shopware\Component\Mollie\Gateway\RefundGatewayInterface;
 use Mollie\Shopware\Component\Mollie\Gateway\SubscriptionGateway;
 use Mollie\Shopware\Component\Mollie\Gateway\SubscriptionGatewayInterface;
 use Mollie\Shopware\Component\Settings\SettingsService;
@@ -270,6 +272,23 @@ final class SubscriptionContext extends ShopwareContext
     public function theSubscriptionsPriceUpdateNoticeDaysIs(string $days): void
     {
         $this->writeSystemConfig(SubscriptionSettings::KEY_PRICE_UPDATE_NOTICE_DAYS, (int) $days);
+    }
+
+    #[Then('the renewal payment was refunded with :arg1')]
+    public function theRenewalPaymentWasRefundedWith(string $expectedAmount): void
+    {
+        $paymentId = Storage::get(CheckoutContext::STORAGE_REMEMBERED_PAYMENT_ID);
+        $salesChannelId = $this->getCurrentSalesChannelContext()->getSalesChannelId();
+
+        /** @var RefundGatewayInterface $refundGateway */
+        $refundGateway = $this->getContainer()->get(RefundGateway::class);
+
+        $refundedAmount = 0.0;
+        foreach ($refundGateway->listRefunds($paymentId, '', $salesChannelId) as $refund) {
+            $refundedAmount += $refund->getAmount()->getValue();
+        }
+
+        Assert::assertSame((float) $expectedAmount, round($refundedAmount, 2), sprintf('Refunded amount of payment %s mismatch', $paymentId));
     }
 
     #[When('i change the price of product :arg1 to :arg2')]

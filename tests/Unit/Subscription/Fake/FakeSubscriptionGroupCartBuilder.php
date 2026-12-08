@@ -11,11 +11,21 @@ use Shopware\Core\Framework\Context;
 
 final class FakeSubscriptionGroupCartBuilder implements SubscriptionGroupCartBuilderInterface
 {
-    /** @var list<array{intervalKey:string,addresses:?RenewalAddresses}> */
+    /** @var list<array{intervalKey:string,addresses:?RenewalAddresses,validateStock:bool}> */
     private array $calls = [];
+
+    private ?SubscriptionGroupCart $stockResponse = null;
 
     public function __construct(private ?SubscriptionGroupCart $response = null)
     {
+    }
+
+    /**
+     * The cart Shopware's stock check leaves over; without it the stock-validated call gets the normal response.
+     */
+    public function setStockResponse(SubscriptionGroupCart $stockResponse): void
+    {
+        $this->stockResponse = $stockResponse;
     }
 
     public function setResponse(?SubscriptionGroupCart $response): void
@@ -29,7 +39,7 @@ final class FakeSubscriptionGroupCartBuilder implements SubscriptionGroupCartBui
     }
 
     /**
-     * @return list<array{intervalKey:string,addresses:?RenewalAddresses}>
+     * @return list<array{intervalKey:string,addresses:?RenewalAddresses,validateStock:bool}>
      */
     public function getCalls(): array
     {
@@ -40,12 +50,18 @@ final class FakeSubscriptionGroupCartBuilder implements SubscriptionGroupCartBui
         OrderEntity $order,
         string $intervalKey,
         Context $context,
-        ?RenewalAddresses $addresses = null
+        ?RenewalAddresses $addresses = null,
+        bool $validateStock = false
     ): ?SubscriptionGroupCart {
         $this->calls[] = [
             'intervalKey' => $intervalKey,
             'addresses' => $addresses,
+            'validateStock' => $validateStock,
         ];
+
+        if ($validateStock && $this->stockResponse !== null) {
+            return $this->stockResponse;
+        }
 
         return $this->response;
     }

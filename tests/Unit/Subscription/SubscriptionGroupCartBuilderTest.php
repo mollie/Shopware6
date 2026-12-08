@@ -21,6 +21,8 @@ use Shopware\Core\Checkout\Cart\LineItem\LineItem;
 use Shopware\Core\Checkout\Order\Aggregate\OrderLineItem\OrderLineItemCollection;
 use Shopware\Core\Checkout\Order\Aggregate\OrderLineItem\OrderLineItemEntity;
 use Shopware\Core\Checkout\Order\OrderEntity;
+use Shopware\Core\Content\Product\Cart\ProductOutOfStockError;
+use Shopware\Core\Content\Product\Cart\ProductStockReachedError;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\System\SalesChannel\Context\SalesChannelContextService;
 
@@ -123,6 +125,36 @@ final class SubscriptionGroupCartBuilderTest extends TestCase
 
         $permissions = $this->orderConverter->getLastOverrideOptions()[SalesChannelContextService::PERMISSIONS];
         $this->assertTrue($permissions['skipProductStockValidation']);
+    }
+
+    /**
+     * When products without stock are refunded, Shopware's stock check has to shrink the cart.
+     */
+    public function testTheGroupCartRunsTheStockValidationWhenAsked(): void
+    {
+        $order = $this->order([$this->subscriptionLineItem('line-1', 'product-1', 2, new Interval(1, IntervalUnit::MONTHS))]);
+
+        $this->builder()->buildGroupCart($order, self::MONTHLY, Context::createDefaultContext(), null, true);
+
+        $permissions = $this->orderConverter->getLastOverrideOptions()[SalesChannelContextService::PERMISSIONS];
+        $this->assertArrayNotHasKey('skipProductStockValidation', $permissions);
+    }
+
+    /**
+     * The stock errors stay in the cart after it was shrunk and would block the renewal order.
+     */
+    public function testTheStockErrorsDoNotBlockTheRenewalOrder(): void
+    {
+        $order = $this->order([$this->subscriptionLineItem('line-1', 'product-1', 2, new Interval(1, IntervalUnit::MONTHS))]);
+        $this->cartService->withAddErrors(
+            new ProductOutOfStockError('product-1', 'Closeout'),
+            new ProductStockReachedError('product-2', 'Closeout 2', 1),
+        );
+
+        $groupCart = $this->builder()->buildGroupCart($order, self::MONTHLY, Context::createDefaultContext(), null, true);
+
+        $this->assertNotNull($groupCart);
+        $this->assertSame(0, $groupCart->getCart()->getErrors()->count());
     }
 
     /**

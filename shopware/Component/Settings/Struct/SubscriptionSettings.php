@@ -21,9 +21,13 @@ final class SubscriptionSettings extends Struct
     public const KEY_CANCEL_DAYS = 'subscriptionsCancellationDays';
     public const KEY_PRICE_UPDATE_MODE = 'subscriptionsPriceUpdateMode';
     public const KEY_PRICE_UPDATE_NOTICE_DAYS = 'subscriptionsPriceUpdateNoticeDays';
+    public const KEY_RENEWAL_STOCK_MODE = 'subscriptionsRenewalStockMode';
 
     public const PRICE_UPDATE_MODE_KEEP = 'keep';
     public const PRICE_UPDATE_MODE_AUTO = 'auto';
+
+    public const RENEWAL_STOCK_MODE_IGNORE = 'ignore';
+    public const RENEWAL_STOCK_MODE_REFUND = 'refund';
 
     public function __construct(private bool $enabled = false,
         private bool $showIndicator = false,
@@ -37,6 +41,7 @@ final class SubscriptionSettings extends Struct
         private int $cancelDays = 0,
         private string $priceUpdateMode = self::PRICE_UPDATE_MODE_KEEP,
         private int $priceUpdateNoticeDays = 0,
+        private string $renewalStockMode = self::RENEWAL_STOCK_MODE_IGNORE,
     ) {
     }
 
@@ -57,6 +62,7 @@ final class SubscriptionSettings extends Struct
         $cancelDays = $settings[self::KEY_CANCEL_DAYS] ?? 0;
         $priceUpdateMode = $settings[self::KEY_PRICE_UPDATE_MODE] ?? self::PRICE_UPDATE_MODE_KEEP;
         $priceUpdateNoticeDays = $settings[self::KEY_PRICE_UPDATE_NOTICE_DAYS] ?? 0;
+        $renewalStockMode = $settings[self::KEY_RENEWAL_STOCK_MODE] ?? self::RENEWAL_STOCK_MODE_IGNORE;
 
         return new self(
             (bool) $enabled,
@@ -70,7 +76,8 @@ final class SubscriptionSettings extends Struct
             (int) $reminderDays,
             (int) $cancelDays,
             (string) $priceUpdateMode,
-            (int) $priceUpdateNoticeDays
+            (int) $priceUpdateNoticeDays,
+            (string) $renewalStockMode
         );
     }
 
@@ -137,5 +144,10 @@ final class SubscriptionSettings extends Struct
     public function isAutoPriceUpdate(): bool
     {
         return $this->priceUpdateMode === self::PRICE_UPDATE_MODE_AUTO;
+    }
+
+    public function isRefundMissingStock(): bool
+    {
+        return $this->renewalStockMode === self::RENEWAL_STOCK_MODE_REFUND;
     }
 }

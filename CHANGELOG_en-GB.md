@@ -1,7 +1,10 @@
 # Unreleased
+- Added: Subscription renewals can leave out clearance products without stock and refund them to the customer.
+- Changed: Renewal orders are only created once Mollie has completed the payment, for example with SEPA Direct Debit.
 - Changed: Phone numbers without a country code are converted for all Mollie countries and stay on the customer as entered.
 - Fixed: Paid payments are no longer refunded as duplicates after a payment method switch.
 - Fixed: Apple Pay Direct creates the customer even if Apple Pay sends no country in the billing address.
+- Fixed: Subscriptions with clearance products are activated even when the purchase uses up the last stock.
 
 # 5.11.0
 - Added: Express Components respect the mandatory data protection checkbox on registration.

@@ -23,6 +23,8 @@ use Mollie\Shopware\Unit\Fake\FakeOrderRepository;
 use Mollie\Shopware\Unit\Fake\FakeSalesChannelContext;
 use Mollie\Shopware\Unit\Fake\FakeSettingsService;
 use Mollie\Shopware\Unit\Payment\Fake\FakeGateway;
+use Mollie\Shopware\Unit\Payment\Fake\FakeOrderTransactionStateHandler;
+use Mollie\Shopware\Unit\Payment\Fake\FakeRefundGateway;
 use Mollie\Shopware\Unit\Subscription\Builder\MollieSubscriptionBuilder;
 use Mollie\Shopware\Unit\Subscription\Builder\SubscriptionAddressBuilder;
 use Mollie\Shopware\Unit\Subscription\Builder\SubscriptionEntityBuilder;
@@ -35,6 +37,7 @@ use Mollie\Shopware\Unit\Subscription\Fake\FakeSubscriptionGateway;
 use Mollie\Shopware\Unit\Subscription\Fake\FakeSubscriptionGroupCartBuilder;
 use Mollie\Shopware\Unit\Subscription\Fake\FakeSubscriptionRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Shopware\Core\Checkout\Cart\Cart;
@@ -219,6 +222,73 @@ final class RenewRouteTest extends TestCase
         $this->assertSame('renewed', $subscriptionRepository->getLastUpsert()['historyEntries'][0]['comment']);
     }
 
+    /**
+     * A SEPA renewal is pending first; Mollie calls the webhook again once it is paid or failed,
+     * and only then the renewal order is created.
+     */
+    #[DataProvider('notFinalPaymentStatusProvider')]
+    public function testRenewWaitsForAFinalPaymentStatus(PaymentStatus $status): void
+    {
+        $payment = $this->buildPayment();
+        $payment->setStatus($status);
+
+        $cartOrderRoute = new FakeCartOrderRoute();
+        $subscriptionRepository = new FakeSubscriptionRepository();
+        $paymentWebhookRoute = new FakePaymentWebhookRoute();
+
+        $route = $this->buildRoute(
+            payment: $payment,
+            subscriptionRepository: $subscriptionRepository,
+            paymentWebhookRoute: $paymentWebhookRoute,
+            cartOrderRoute: $cartOrderRoute,
+        );
+
+        $response = $route->renew('subscription-id', new Request(query: ['id' => 'mollie-payment-id']), Context::createDefaultContext());
+
+        $this->assertSame($payment, $response->getPayment());
+        $this->assertSame(0, $cartOrderRoute->getCallCount());
+        $this->assertSame(0, $subscriptionRepository->getUpsertCount());
+        $this->assertSame(0, $paymentWebhookRoute->getCallCount());
+    }
+
+    /**
+     * @return array<string, array{PaymentStatus}>
+     */
+    public static function notFinalPaymentStatusProvider(): array
+    {
+        return [
+            'open' => [PaymentStatus::OPEN],
+            'pending' => [PaymentStatus::PENDING],
+        ];
+    }
+
+    public function testRenewChecksTheStockWhenProductsWithoutStockAreRefunded(): void
+    {
+        $groupCartBuilder = new FakeSubscriptionGroupCartBuilder(new SubscriptionGroupCart(new Cart('cart-token'), new FakeSalesChannelContext()));
+        $settings = new FakeSettingsService(subscriptionSettings: new SubscriptionSettings(enabled: true, renewalStockMode: SubscriptionSettings::RENEWAL_STOCK_MODE_REFUND));
+
+        $route = $this->buildRoute(settings: $settings, groupCartBuilder: $groupCartBuilder);
+        $route->renew('subscription-id', new Request(query: ['id' => 'mollie-payment-id']), Context::createDefaultContext());
+
+        $this->assertContains(true, array_column($groupCartBuilder->getCalls(), 'validateStock'));
+    }
+
+    /**
+     * A failed renewal took no money, so there is nothing to refund and the stock is not checked.
+     */
+    public function testRenewDoesNotCheckTheStockForAFailedPayment(): void
+    {
+        $payment = $this->buildPayment();
+        $payment->setStatus(PaymentStatus::FAILED);
+        $groupCartBuilder = new FakeSubscriptionGroupCartBuilder(new SubscriptionGroupCart(new Cart('cart-token'), new FakeSalesChannelContext()));
+        $settings = new FakeSettingsService(subscriptionSettings: new SubscriptionSettings(enabled: true, renewalStockMode: SubscriptionSettings::RENEWAL_STOCK_MODE_REFUND));
+
+        $route = $this->buildRoute(settings: $settings, payment: $payment, groupCartBuilder: $groupCartBuilder);
+        $route->renew('subscription-id', new Request(query: ['id' => 'mollie-payment-id']), Context::createDefaultContext());
+
+        $this->assertNotContains(true, array_column($groupCartBuilder->getCalls(), 'validateStock'));
+    }
+
     private function buildManuallyCreatedOrder(string $orderId): OrderEntity
     {
         $orderCustomer = new OrderCustomerEntity();
@@ -247,6 +317,7 @@ final class RenewRouteTest extends TestCase
         ?FakePaymentWebhookRoute $paymentWebhookRoute = null,
         ?FakeSubscriptionAddressSyncer $addressSyncer = null,
         ?FakeCartOrderRoute $cartOrderRoute = null,
+        ?FakeSubscriptionGroupCartBuilder $groupCartBuilder = null,
     ): RenewRoute {
         $settings ??= new FakeSettingsService(subscriptionSettings: new SubscriptionSettings(enabled: true));
         $dataService ??= new FakeSubscriptionDataService($this->buildSubscriptionData());
@@ -277,14 +348,13 @@ final class RenewRouteTest extends TestCase
 
         $cartOrderRoute->setResponse($newOrder);
 
-        $groupCart = new SubscriptionGroupCart(new Cart('cart-token'), new FakeSalesChannelContext());
-        $groupCartBuilder = new FakeSubscriptionGroupCartBuilder($groupCart);
+        $groupCartBuilder ??= new FakeSubscriptionGroupCartBuilder(new SubscriptionGroupCart(new Cart('cart-token'), new FakeSalesChannelContext()));
 
         $renewalOrderCreator = new RenewalOrderCreator(
             $groupCartBuilder,
             $cartOrderRoute,
             $orderRepository,
-            new NullLogger()
+            new FakeRefundGateway(),            new FakeOrderTransactionStateHandler(),            new NullLogger()
         );
 
         $renewAction = new RenewAction(

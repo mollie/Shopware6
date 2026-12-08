@@ -217,8 +217,13 @@ ifdef tags
 BEHAT_TAGS := --tags='$(tags)'
 endif
 
+# Shopware 6.5 runs with plugins that are no longer fixed for PHP 8.2 (e.g. dynamic properties in
+# CustomizedProducts 4.x), and Behat fails a step on any deprecation it sees - so 6.5 hides them.
+SHOPWARE_VERSION = $(shell php -r 'require "../../../vendor/autoload.php"; echo Composer\InstalledVersions::getVersion("shopware/core");')
+BEHAT_PHP_FLAGS = $(if $(filter 6.5.%,$(SHOPWARE_VERSION)),-d "error_reporting=E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED")
+
 behat: ##3 Starts all Behat Tests [allure=<dir> writes results for the report, tags=<expr> selects scenarios]
-	cd ../../.. && php vendor/bin/behat --config ./custom/plugins/MolliePayments/config/behat.yaml $(BEHAT_OUTPUT) $(BEHAT_TAGS) --colors
+	cd ../../.. && php $(BEHAT_PHP_FLAGS) vendor/bin/behat --config ./custom/plugins/MolliePayments/config/behat.yaml $(BEHAT_OUTPUT) $(BEHAT_TAGS) --colors
 
 insights: ##3 Starts the PHPInsights Analyser
 	@php vendor/bin/phpinsights analyse --no-interaction

@@ -8,6 +8,7 @@ use Mollie\Shopware\Component\Mollie\Gateway\MollieGatewayInterface;
 use Mollie\Shopware\Component\Mollie\Gateway\SubscriptionGateway;
 use Mollie\Shopware\Component\Mollie\Gateway\SubscriptionGatewayInterface;
 use Mollie\Shopware\Component\Mollie\Payment;
+use Mollie\Shopware\Component\Mollie\PaymentStatus;
 use Mollie\Shopware\Component\Mollie\SubscriptionStatus;
 use Mollie\Shopware\Component\Payment\Route\AbstractWebhookRoute as AbstractPaymentWebhookRoute;
 use Mollie\Shopware\Component\Payment\Route\WebhookResponse;
@@ -101,13 +102,26 @@ final class RenewRoute extends AbstractRenewRoute
             throw RenewException::invalidPaymentId($subscriptionId, $molliePaymentId);
         }
 
-        if ($molliePayment->getStatus()->isFailed() && $subscriptionSettings->isSkipIfFailed()) {
+        $paymentStatus = $molliePayment->getStatus();
+        if ($paymentStatus->isFailed() && $subscriptionSettings->isSkipIfFailed()) {
+            return new WebhookResponse($molliePayment);
+        }
+
+        // Mollie calls the webhook again once the payment is final; the order is created then
+        if ($paymentStatus === PaymentStatus::OPEN || $paymentStatus === PaymentStatus::PENDING) {
+            $this->logger->info('Subscription renewal payment is not final yet, waiting for the next webhook', [
+                'subscriptionId' => $subscriptionId,
+                'paymentId' => $molliePaymentId,
+                'paymentStatus' => $paymentStatus->value,
+            ]);
+
             return new WebhookResponse($molliePayment);
         }
 
         $existingOrderId = (string) $request->get('orderId', '');
         $hasExistingOrder = strlen($existingOrderId) > 0;
-        $transaction = $this->resolveTransaction($existingOrderId, $subscription, $order, $molliePayment, $context);
+        $refundMissingStock = $subscriptionSettings->isRefundMissingStock() && $paymentStatus === PaymentStatus::PAID;
+        $transaction = $this->resolveTransaction($existingOrderId, $subscription, $order, $molliePayment, $refundMissingStock, $context);
 
         $this->renewAction->execute(
             $subscription,
@@ -131,6 +145,7 @@ final class RenewRoute extends AbstractRenewRoute
         SubscriptionEntity $subscription,
         OrderEntity $order,
         Payment $molliePayment,
+        bool $refundMissingStock,
         Context $context
     ): OrderTransactionEntity {
         if (strlen($existingOrderId) > 0) {
@@ -146,7 +161,8 @@ final class RenewRoute extends AbstractRenewRoute
             $intervalKey,
             $addresses,
             $molliePayment,
-            $context
+            $context,
+            $refundMissingStock
         );
     }
 }
