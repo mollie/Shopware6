@@ -249,7 +249,7 @@ final class Address implements \JsonSerializable
         if ($this->organizationName !== '') {
             $data['organizationName'] = $this->organizationName;
         }
-        $phone = trim($this->phone);
+        $phone = $this->getE164Phone();
         if ($phone !== '') {
             $data['phone'] = $phone;
         }
@@ -283,20 +283,21 @@ final class Address implements \JsonSerializable
     }
 
     /**
-     * Mollie rejects phone numbers that are not in E.164 format and fails the whole payment.
-     * We therefore normalize on assignment: an already valid (or empty) number is kept as is,
-     * otherwise we try to convert it to E.164 and drop it (empty string) when that is not possible.
-     * The country has to be set before the phone for the national-format conversion to work.
+     * Keeps the number as entered (it is stored on the Shopware customer as is),
+     * only the Mollie payload gets the E.164 representation.
      */
     public function setPhone(string $phone): void
     {
-        if ($phone === '' || PhoneNumber::isValidE164($phone)) {
-            $this->phone = $phone;
+        $this->phone = trim($phone);
+    }
 
-            return;
-        }
-
-        $this->phone = PhoneNumber::toE164($phone, $this->country);
+    /**
+     * Mollie rejects numbers that are not E.164 and fails the whole payment,
+     * so an unconvertible number is left out of the payload (empty string).
+     */
+    public function getE164Phone(): string
+    {
+        return PhoneNumber::toE164($this->phone, $this->country);
     }
 
     public function getTitle(): string
@@ -369,8 +370,9 @@ final class Address implements \JsonSerializable
         if (mb_strlen($this->organizationName) > 0) {
             $keys[] = $this->organizationName;
         }
-        if (mb_strlen($this->phone) > 0) {
-            $keys[] = $this->phone;
+        $phone = $this->getE164Phone();
+        if ($phone !== '') {
+            $keys[] = $phone;
         }
 
         return md5(implode('-', $keys));

@@ -1,4 +1,5 @@
 # Unreleased
+- Geändert: Telefonnummern ohne Ländervorwahl werden für alle Mollie-Länder umgewandelt und bleiben beim Kunden wie eingegeben.
 - Behoben: Bezahlte Zahlungen werden nach Zahlungsartwechsel nicht mehr als Doppelzahlung erstattet.
 - Behoben: Apple Pay Direct legt den Kunden auch an, wenn Apple Pay kein Land in der Rechnungsadresse liefert.
 
