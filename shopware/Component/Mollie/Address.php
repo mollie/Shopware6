@@ -8,6 +8,7 @@ use Mollie\Shopware\Component\Mollie\Exception\MissingSalutationException;
 use Shopware\Core\Checkout\Customer\Aggregate\CustomerAddress\CustomerAddressEntity;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderAddress\OrderAddressEntity;
+use Symfony\Component\HttpFoundation\Request;
 
 final class Address implements \JsonSerializable
 {
@@ -154,6 +155,48 @@ final class Address implements \JsonSerializable
         if ($company !== null && $company !== '') {
             $address->setOrganizationName($company);
         }
+
+        return $address;
+    }
+
+    public static function fromRequest(Request $request): self
+    {
+        $address = new self(
+            (string) $request->get('email', ''),
+            '',
+            (string) $request->get('firstname', ''),
+            (string) $request->get('lastname', ''),
+            (string) $request->get('street', ''),
+            (string) $request->get('postalCode', ''),
+            (string) $request->get('city', ''),
+            (string) $request->get('countryCode', ''),
+        );
+        $address->setPhone((string) $request->get('phone', ''));
+
+        return $address;
+    }
+
+    /**
+     * Apple Pay sends billing fields empty instead of omitting them, so empty values fall back to the shipping address.
+     */
+    public static function fromBillingRequest(Request $request, self $shippingAddress): self
+    {
+        $street = trim((string) $request->get('billingStreet', ''));
+        if ($street === '') {
+            return $shippingAddress;
+        }
+
+        $address = new self(
+            $shippingAddress->getEmail(),
+            '',
+            trim((string) $request->get('billingFirstname', '')) ?: $shippingAddress->getGivenName(),
+            trim((string) $request->get('billingLastname', '')) ?: $shippingAddress->getFamilyName(),
+            $street,
+            (string) $request->get('billingPostalCode', ''),
+            (string) $request->get('billingCity', ''),
+            trim((string) $request->get('billingCountryCode', '')) ?: $shippingAddress->getCountry(),
+        );
+        $address->setPhone($shippingAddress->getPhone());
 
         return $address;
     }

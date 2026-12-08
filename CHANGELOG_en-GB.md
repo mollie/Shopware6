@@ -1,5 +1,6 @@
 # Unreleased
 - Fixed: Paid payments are no longer refunded as duplicates after a payment method switch.
+- Fixed: Apple Pay Direct creates the customer even if Apple Pay sends no country in the billing address.
 
 # 5.11.0
 - Added: Express Components respect the mandatory data protection checkbox on registration.
