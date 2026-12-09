@@ -31,6 +31,25 @@ final class SubscriptionSettingsTest extends TestCase
         $this->assertTrue($settings->isAutoPriceUpdate());
     }
 
+    /**
+     * Refunding is an opt-in: a shop that never touched the setting keeps renewing with all products.
+     */
+    public function testRenewalIgnoresTheStockByDefault(): void
+    {
+        $settings = SubscriptionSettings::createFromShopwareArray([]);
+
+        $this->assertFalse($settings->isRefundMissingStock());
+    }
+
+    public function testRenewalRefundsMissingStockWhenConfigured(): void
+    {
+        $settings = SubscriptionSettings::createFromShopwareArray([
+            SubscriptionSettings::KEY_RENEWAL_STOCK_MODE => SubscriptionSettings::RENEWAL_STOCK_MODE_REFUND,
+        ]);
+
+        $this->assertTrue($settings->isRefundMissingStock());
+    }
+
     public function testNoticeDaysCoercedToInt(): void
     {
         $settings = SubscriptionSettings::createFromShopwareArray([

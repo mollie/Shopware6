@@ -3704,6 +3704,110 @@
             <helpText lang="sk-SK">Počet dní medzi upozornením zákazníka na nadchádzajúcu zmenu ceny predplatného a uplatnením novej sumy. Zákazníci môžu v tejto lehote zrušiť. Používa sa iba v režime „Upozorniť a migrovať".</helpText>
             <helpText lang="bg-BG">Брой дни между уведомяването на клиента за предстояща промяна на цената на абонамента и прилагането на новата сума. Клиентите могат да откажат в този период. Използва се само когато режимът е „Уведоми и мигрирай".</helpText>
         </input-field>
+        <input-field type="single-select">
+            <name>subscriptionsRenewalStockMode</name>
+            <defaultValue>ignore</defaultValue>
+            <label>Behaviour on renewal when products are out of stock</label>
+            <label lang="de-DE">Verhalten bei Verlängerung, wenn Produkte nicht auf Lager sind</label>
+            <label lang="nl-NL">Gedrag bij verlenging als producten niet op voorraad zijn</label>
+            <label lang="it-IT">Comportamento al rinnovo quando i prodotti non sono disponibili</label>
+            <label lang="pt-PT">Comportamento na renovação quando os produtos estão esgotados</label>
+            <label lang="es-ES">Comportamiento en la renovación cuando los productos están agotados</label>
+            <label lang="sv-SE">Beteende vid förnyelse när produkter är slut i lager</label>
+            <label lang="nb-NO">Atferd ved fornyelse når produkter er utsolgt</label>
+            <label lang="pl-PL">Zachowanie przy odnowieniu, gdy produkty są niedostępne</label>
+            <label lang="cs-CZ">Chování při obnovení, když produkty nejsou skladem</label>
+            <label lang="sl-SI">Vedenje ob podaljšanju, ko izdelkov ni na zalogi</label>
+            <label lang="hu-HU">Viselkedés megújításkor, ha a termékek nincsenek készleten</label>
+            <label lang="fi-FI">Toiminta uusinnassa, kun tuotteet ovat loppu varastosta</label>
+            <label lang="da-DK">Adfærd ved fornyelse, når produkter er udsolgt</label>
+            <label lang="el-GR">Συμπεριφορά κατά την ανανέωση όταν τα προϊόντα δεν είναι διαθέσιμα</label>
+            <label lang="hr-HR">Ponašanje pri obnovi kada proizvodi nisu na zalihi</label>
+            <label lang="et-EE">Käitumine pikendamisel, kui tooted on laost otsas</label>
+            <label lang="is-IS">Hegðun við endurnýjun þegar vörur eru uppseldar</label>
+            <label lang="lt-LT">Veikimas atnaujinant, kai produktų nėra sandėlyje</label>
+            <label lang="lv-LV">Darbība atjaunošanas laikā, ja produktu nav noliktavā</label>
+            <label lang="ro-RO">Comportament la reînnoire când produsele nu sunt în stoc</label>
+            <label lang="sk-SK">Správanie pri obnovení, keď produkty nie sú na sklade</label>
+            <label lang="bg-BG">Поведение при подновяване, когато продуктите не са налични</label>
+            <helpText>"Ignore stock" always creates the renewal order with all products. "Refund products without stock" leaves out clearance products without enough stock and refunds their amount to the customer. If no product is left, the order is created and the full amount is refunded.</helpText>
+            <helpText lang="de-DE">"Bestand ignorieren" legt die Verlängerungsbestellung immer mit allen Produkten an. "Produkte ohne Bestand erstatten" lässt Abverkaufsprodukte ohne ausreichenden Bestand weg und erstattet dem Kunden deren Betrag. Bleibt kein Produkt übrig, wird die Bestellung angelegt und der volle Betrag erstattet.</helpText>
+            <helpText lang="nl-NL">"Voorraad negeren" maakt de verlengingsbestelling altijd met alle producten aan. "Producten zonder voorraad terugbetalen" laat uitverkoopproducten zonder voldoende voorraad weg en betaalt het bedrag ervan terug aan de klant. Blijft er geen product over, dan wordt de bestelling aangemaakt en het volledige bedrag terugbetaald.</helpText>
+            <helpText lang="it-IT">"Ignora giacenza" crea sempre l'ordine di rinnovo con tutti i prodotti. "Rimborsa i prodotti non disponibili" esclude i prodotti in svendita senza giacenza sufficiente e ne rimborsa l'importo al cliente. Se non resta alcun prodotto, l'ordine viene creato e l'intero importo viene rimborsato.</helpText>
+            <helpText lang="pt-PT">"Ignorar stock" cria sempre a encomenda de renovação com todos os produtos. "Reembolsar produtos sem stock" exclui os produtos em liquidação sem stock suficiente e reembolsa o respetivo valor ao cliente. Se não restar nenhum produto, a encomenda é criada e o valor total é reembolsado.</helpText>
+            <helpText lang="es-ES">"Ignorar existencias" crea siempre el pedido de renovación con todos los productos. "Reembolsar productos sin existencias" excluye los productos en liquidación sin existencias suficientes y reembolsa su importe al cliente. Si no queda ningún producto, se crea el pedido y se reembolsa el importe completo.</helpText>
+            <helpText lang="sv-SE">"Ignorera lagersaldo" skapar alltid förnyelseordern med alla produkter. "Återbetala produkter utan lagersaldo" utelämnar utförsäljningsprodukter utan tillräckligt lagersaldo och återbetalar deras belopp till kunden. Finns ingen produkt kvar skapas ordern och hela beloppet återbetalas.</helpText>
+            <helpText lang="nb-NO">"Ignorer lagerbeholdning" oppretter alltid fornyelsesordren med alle produkter. "Refunder produkter uten lagerbeholdning" utelater utsalgsprodukter uten nok lagerbeholdning og refunderer beløpet til kunden. Er ingen produkter igjen, opprettes ordren og hele beløpet refunderes.</helpText>
+            <helpText lang="pl-PL">"Ignoruj stan magazynowy" zawsze tworzy zamówienie odnowienia ze wszystkimi produktami. "Zwróć produkty bez stanu magazynowego" pomija produkty z wyprzedaży bez wystarczającego stanu i zwraca klientowi ich kwotę. Jeśli nie zostanie żaden produkt, zamówienie zostanie utworzone, a cała kwota zwrócona.</helpText>
+            <helpText lang="cs-CZ">„Ignorovat sklad" vždy vytvoří objednávku obnovení se všemi produkty. „Vrátit peníze za produkty bez skladu" vynechá doprodejové produkty bez dostatečné zásoby a vrátí zákazníkovi jejich částku. Pokud nezůstane žádný produkt, objednávka se vytvoří a vrátí se celá částka.</helpText>
+            <helpText lang="sl-SI">"Prezri zalogo" vedno ustvari naročilo podaljšanja z vsemi izdelki. "Vrni denar za izdelke brez zaloge" izpusti razprodajne izdelke brez zadostne zaloge in stranki vrne njihov znesek. Če ne ostane noben izdelek, se naročilo ustvari in vrne se celoten znesek.</helpText>
+            <helpText lang="hu-HU">A „Készlet figyelmen kívül hagyása" mindig az összes termékkel hozza létre a megújítási rendelést. A „Készlet nélküli termékek visszatérítése" kihagyja a nem elegendő készletű kiárusítási termékeket, és visszatéríti az összegüket az ügyfélnek. Ha egy termék sem marad, a rendelés létrejön, és a teljes összeg visszatérítésre kerül.</helpText>
+            <helpText lang="fi-FI">"Ohita varastosaldo" luo uusintatilauksen aina kaikilla tuotteilla. "Hyvitä tuotteet, joita ei ole varastossa" jättää pois loppuunmyyntituotteet, joiden varastosaldo ei riitä, ja hyvittää niiden summan asiakkaalle. Jos yhtään tuotetta ei jää, tilaus luodaan ja koko summa hyvitetään.</helpText>
+            <helpText lang="da-DK">"Ignorer lagerbeholdning" opretter altid fornyelsesordren med alle produkter. "Refunder produkter uden lagerbeholdning" udelader udsalgsprodukter uden tilstrækkelig lagerbeholdning og refunderer deres beløb til kunden. Er der intet produkt tilbage, oprettes ordren, og hele beløbet refunderes.</helpText>
+            <helpText lang="el-GR">Η επιλογή "Αγνόηση αποθέματος" δημιουργεί πάντα την παραγγελία ανανέωσης με όλα τα προϊόντα. Η επιλογή "Επιστροφή χρημάτων για προϊόντα χωρίς απόθεμα" παραλείπει τα προϊόντα εκκαθάρισης χωρίς επαρκές απόθεμα και επιστρέφει το ποσό τους στον πελάτη. Αν δεν απομείνει κανένα προϊόν, η παραγγελία δημιουργείται και επιστρέφεται ολόκληρο το ποσό.</helpText>
+            <helpText lang="hr-HR">"Zanemari zalihu" uvijek kreira narudžbu obnove sa svim proizvodima. "Povrat novca za proizvode bez zalihe" izostavlja rasprodajne proizvode bez dovoljne zalihe i kupcu vraća njihov iznos. Ako ne ostane nijedan proizvod, narudžba se kreira i vraća se cijeli iznos.</helpText>
+            <helpText lang="et-EE">„Ignoreeri laoseisu" loob pikendustellimuse alati kõigi toodetega. „Hüvita laoseisuta tooted" jätab välja piisava laoseisuta väljamüügitooted ja hüvitab nende summa kliendile. Kui ühtegi toodet ei jää, luuakse tellimus ja kogu summa hüvitatakse.</helpText>
+            <helpText lang="is-IS">„Hunsa lagerstöðu" stofnar endurnýjunarpöntunina alltaf með öllum vörum. „Endurgreiða vörur án lagerstöðu" sleppir útsöluvörum án nægrar lagerstöðu og endurgreiðir viðskiptavininum upphæð þeirra. Ef engin vara er eftir er pöntunin stofnuð og öll upphæðin endurgreidd.</helpText>
+            <helpText lang="lt-LT">„Ignoruoti atsargas" visada sukuria atnaujinimo užsakymą su visais produktais. „Grąžinti pinigus už produktus be atsargų" praleidžia išpardavimo produktus, kurių atsargų nepakanka, ir grąžina klientui jų sumą. Jei nelieka nė vieno produkto, užsakymas sukuriamas ir grąžinama visa suma.</helpText>
+            <helpText lang="lv-LV">"Ignorēt krājumus" vienmēr izveido atjaunošanas pasūtījumu ar visiem produktiem. "Atmaksāt produktus bez krājumiem" izlaiž izpārdošanas produktus bez pietiekamiem krājumiem un atmaksā klientam to summu. Ja neviens produkts nepaliek, pasūtījums tiek izveidots un tiek atmaksāta visa summa.</helpText>
+            <helpText lang="ro-RO">„Ignoră stocul" creează întotdeauna comanda de reînnoire cu toate produsele. „Rambursează produsele fără stoc" omite produsele în lichidare fără stoc suficient și rambursează clientului suma acestora. Dacă nu rămâne niciun produs, comanda este creată și se rambursează suma integrală.</helpText>
+            <helpText lang="sk-SK">„Ignorovať sklad" vždy vytvorí objednávku obnovenia so všetkými produktmi. „Vrátiť peniaze za produkty bez skladu" vynechá výpredajové produkty bez dostatočnej zásoby a vráti zákazníkovi ich sumu. Ak nezostane žiadny produkt, objednávka sa vytvorí a vráti sa celá suma.</helpText>
+            <helpText lang="bg-BG">„Игнориране на наличността" винаги създава поръчката за подновяване с всички продукти. „Възстановяване на сумата за продукти без наличност" пропуска продуктите за разпродажба без достатъчна наличност и възстановява сумата им на клиента. Ако не остане нито един продукт, поръчката се създава и се възстановява цялата сума.</helpText>
+            <options>
+                <option>
+                    <id>ignore</id>
+                    <name>Ignore stock</name>
+                    <name lang="de-DE">Bestand ignorieren</name>
+                    <name lang="nl-NL">Voorraad negeren</name>
+                    <name lang="it-IT">Ignora giacenza</name>
+                    <name lang="pt-PT">Ignorar stock</name>
+                    <name lang="es-ES">Ignorar existencias</name>
+                    <name lang="sv-SE">Ignorera lagersaldo</name>
+                    <name lang="nb-NO">Ignorer lagerbeholdning</name>
+                    <name lang="pl-PL">Ignoruj stan magazynowy</name>
+                    <name lang="cs-CZ">Ignorovat sklad</name>
+                    <name lang="sl-SI">Prezri zalogo</name>
+                    <name lang="hu-HU">Készlet figyelmen kívül hagyása</name>
+                    <name lang="fi-FI">Ohita varastosaldo</name>
+                    <name lang="da-DK">Ignorer lagerbeholdning</name>
+                    <name lang="el-GR">Αγνόηση αποθέματος</name>
+                    <name lang="hr-HR">Zanemari zalihu</name>
+                    <name lang="et-EE">Ignoreeri laoseisu</name>
+                    <name lang="is-IS">Hunsa lagerstöðu</name>
+                    <name lang="lt-LT">Ignoruoti atsargas</name>
+                    <name lang="lv-LV">Ignorēt krājumus</name>
+                    <name lang="ro-RO">Ignoră stocul</name>
+                    <name lang="sk-SK">Ignorovať sklad</name>
+                    <name lang="bg-BG">Игнориране на наличността</name>
+                </option>
+                <option>
+                    <id>refund</id>
+                    <name>Refund products without stock</name>
+                    <name lang="de-DE">Produkte ohne Bestand erstatten</name>
+                    <name lang="nl-NL">Producten zonder voorraad terugbetalen</name>
+                    <name lang="it-IT">Rimborsa i prodotti non disponibili</name>
+                    <name lang="pt-PT">Reembolsar produtos sem stock</name>
+                    <name lang="es-ES">Reembolsar productos sin existencias</name>
+                    <name lang="sv-SE">Återbetala produkter utan lagersaldo</name>
+                    <name lang="nb-NO">Refunder produkter uten lagerbeholdning</name>
+                    <name lang="pl-PL">Zwróć produkty bez stanu magazynowego</name>
+                    <name lang="cs-CZ">Vrátit peníze za produkty bez skladu</name>
+                    <name lang="sl-SI">Vrni denar za izdelke brez zaloge</name>
+                    <name lang="hu-HU">Készlet nélküli termékek visszatérítése</name>
+                    <name lang="fi-FI">Hyvitä tuotteet, joita ei ole varastossa</name>
+                    <name lang="da-DK">Refunder produkter uden lagerbeholdning</name>
+                    <name lang="el-GR">Επιστροφή χρημάτων για προϊόντα χωρίς απόθεμα</name>
+                    <name lang="hr-HR">Povrat novca za proizvode bez zalihe</name>
+                    <name lang="et-EE">Hüvita laoseisuta tooted</name>
+                    <name lang="is-IS">Endurgreiða vörur án lagerstöðu</name>
+                    <name lang="lt-LT">Grąžinti pinigus už produktus be atsargų</name>
+                    <name lang="lv-LV">Atmaksāt produktus bez krājumiem</name>
+                    <name lang="ro-RO">Rambursează produsele fără stoc</name>
+                    <name lang="sk-SK">Vrátiť peniaze za produkty bez skladu</name>
+                    <name lang="bg-BG">Възстановяване на сумата за продукти без наличност</name>
+                </option>
+            </options>
+        </input-field>
     </card>
 
     <card>

@@ -104,6 +104,7 @@ final class SubscriptionProductsFixture extends AbstractFixture
         $productData[] = $this->getProductData('Subscription (1x Monthly)', 'MOL_SUB_4', $description, $mediaId, $category, $salesChannelId, 19.90, customFields: $customFieldsMonthly);
         $productData[] = $this->getProductData('Subscription (1x Daily, 10 Times)', 'MOL_SUB_5', $description, $mediaId, $category, $salesChannelId, 19.90, customFields: $customFieldsDailyRepetition);
         $productData[] = $this->getProductData('Subscription (1x Daily, Onetime allowed)', 'MOL_SUB_7', $description, $mediaId, $category, $salesChannelId, 19.00, customFields: $customFieldsDailyOnetime);
+        $productData[] = [...$this->getProductData('Subscription Closeout (1x Daily)', 'MOL_SUB_8', $description, $mediaId, $category, $salesChannelId, 19.00, stock: 2, customFields: $customFieldsDaily), 'isCloseout' => true];
         $productData[] = $this->getProductData('Subscription Variant', 'MOL_SUB_6', $description, $mediaId, $category, $salesChannelId, 19.90, options: $options);
 
         $productData[] = $this->getProductData('Regular Child', 'MOL_SUB_6.1', $description, $mediaId, $category, $salesChannelId, 19.90, parentId: $parentId, options: [['id' => $this->getOptionId('regular')]]);
@@ -123,6 +124,7 @@ final class SubscriptionProductsFixture extends AbstractFixture
             ['id' => $this->getProductId('MOL_SUB_4')],
             ['id' => $this->getProductId('MOL_SUB_5')],
             ['id' => $this->getProductId('MOL_SUB_7')],
+            ['id' => $this->getProductId('MOL_SUB_8')],
             ['id' => $this->getProductId('MOL_SUB_6')],
             ['id' => $this->getProductId('MOL_SUB_6.1')],
             ['id' => $this->getProductId('MOL_SUB_6.2')],

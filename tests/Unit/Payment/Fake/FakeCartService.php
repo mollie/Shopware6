@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Mollie\Shopware\Unit\Payment\Fake;
 
 use Shopware\Core\Checkout\Cart\Cart;
+use Shopware\Core\Checkout\Cart\Error\Error;
 use Shopware\Core\Checkout\Cart\LineItem\LineItem;
 use Shopware\Core\Checkout\Cart\SalesChannel\CartService;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
@@ -19,6 +20,9 @@ final class FakeCartService extends CartService
     private array $setCarts = [];
 
     private ?Cart $recalculatedCart = null;
+
+    /** @var list<Error> */
+    private array $addErrors = [];
 
     public function __construct(Cart $cart)
     {
@@ -80,6 +84,14 @@ final class FakeCartService extends CartService
         return $this->recalculatedCart ?? $cart;
     }
 
+    /**
+     * Errors the cart processors would raise while adding, e.g. the stock check.
+     */
+    public function withAddErrors(Error ...$errors): void
+    {
+        $this->addErrors = array_values($errors);
+    }
+
     public function createNew(string $token): Cart
     {
         return new Cart($token);
@@ -94,6 +106,7 @@ final class FakeCartService extends CartService
         foreach (is_array($items) ? $items : [$items] as $item) {
             $cart->add($item);
         }
+        $cart->addErrors(...$this->addErrors);
 
         return $cart;
     }

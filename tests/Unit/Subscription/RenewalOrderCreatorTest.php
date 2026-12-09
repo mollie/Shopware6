@@ -3,7 +3,10 @@ declare(strict_types=1);
 
 namespace Mollie\Shopware\Unit\Subscription;
 
+use Mollie\Shopware\Component\Mollie\CreatePaymentRefund;
+use Mollie\Shopware\Component\Mollie\Money;
 use Mollie\Shopware\Component\Mollie\Payment;
+use Mollie\Shopware\Component\Mollie\PaymentStatus;
 use Mollie\Shopware\Component\Subscription\DAL\Subscription\SubscriptionEntity;
 use Mollie\Shopware\Component\Subscription\RenewalAddresses;
 use Mollie\Shopware\Component\Subscription\RenewalOrderCreator;
@@ -11,15 +14,23 @@ use Mollie\Shopware\Component\Subscription\Route\RenewException;
 use Mollie\Shopware\Component\Subscription\SubscriptionGroupCart;
 use Mollie\Shopware\Component\Subscription\SubscriptionTag;
 use Mollie\Shopware\Mollie;
+use Mollie\Shopware\Unit\Fake\FakeLogger;
 use Mollie\Shopware\Unit\Fake\FakeOrderRepository;
 use Mollie\Shopware\Unit\Fake\FakeSalesChannelContext;
+use Mollie\Shopware\Unit\Payment\Fake\FakeOrderTransactionStateHandler;
+use Mollie\Shopware\Unit\Payment\Fake\FakeRefundGateway;
 use Mollie\Shopware\Unit\Subscription\Builder\SubscriptionEntityBuilder;
 use Mollie\Shopware\Unit\Subscription\Fake\FakeCartOrderRoute;
 use Mollie\Shopware\Unit\Subscription\Fake\FakeSubscriptionGroupCartBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LogLevel;
 use Psr\Log\NullLogger;
 use Shopware\Core\Checkout\Cart\Cart;
+use Shopware\Core\Checkout\Cart\LineItem\LineItem;
+use Shopware\Core\Checkout\Cart\Price\Struct\CartPrice;
+use Shopware\Core\Checkout\Cart\Tax\Struct\CalculatedTaxCollection;
+use Shopware\Core\Checkout\Cart\Tax\Struct\TaxRuleCollection;
 use Shopware\Core\Checkout\Order\Aggregate\OrderCustomer\OrderCustomerEntity;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionCollection;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
@@ -39,7 +50,7 @@ final class RenewalOrderCreatorTest extends TestCase
             $groupCartBuilder,
             new FakeCartOrderRoute(),
             new FakeOrderRepository(),
-            new NullLogger()
+            new FakeRefundGateway(),            new FakeOrderTransactionStateHandler(),            new NullLogger()
         );
 
         $this->expectException(RenewException::class);
@@ -70,7 +81,7 @@ final class RenewalOrderCreatorTest extends TestCase
             $groupCartBuilder,
             $cartOrderRoute,
             new FakeOrderRepository(),
-            new NullLogger()
+            new FakeRefundGateway(),            new FakeOrderTransactionStateHandler(),            new NullLogger()
         );
 
         $this->expectException(RenewException::class);
@@ -106,7 +117,7 @@ final class RenewalOrderCreatorTest extends TestCase
             $groupCartBuilder,
             $cartOrderRoute,
             $orderRepository,
-            new NullLogger()
+            new FakeRefundGateway(),            new FakeOrderTransactionStateHandler(),            new NullLogger()
         );
 
         $payment = new Payment('payment-id');
@@ -150,7 +161,7 @@ final class RenewalOrderCreatorTest extends TestCase
             $groupCartBuilder,
             $cartOrderRoute,
             new FakeOrderRepository(),
-            new NullLogger()
+            new FakeRefundGateway(),            new FakeOrderTransactionStateHandler(),            new NullLogger()
         );
 
         $addresses = new RenewalAddresses('billing-id', 'shipping-id');
@@ -189,7 +200,7 @@ final class RenewalOrderCreatorTest extends TestCase
             $groupCartBuilder,
             $cartOrderRoute,
             new FakeOrderRepository(),
-            new NullLogger()
+            new FakeRefundGateway(),            new FakeOrderTransactionStateHandler(),            new NullLogger()
         );
 
         $payment = new Payment('payment-id');
@@ -322,6 +333,169 @@ final class RenewalOrderCreatorTest extends TestCase
         $this->assertSame('paid-transaction-id', $transaction->getId());
     }
 
+    public function testCreateChecksNoStockAndRefundsNothingWhenStockIsIgnored(): void
+    {
+        $groupCartBuilder = new FakeSubscriptionGroupCartBuilder($this->groupCart(50.0));
+        $refundGateway = new FakeRefundGateway();
+        $creator = $this->buildRefundCreator($groupCartBuilder, $this->renewalOrder(30.0), $refundGateway);
+
+        $this->createRenewal($creator, $this->paidPayment(50.0), false);
+
+        $this->assertSame([false], array_column($groupCartBuilder->getCalls(), 'validateStock'));
+        $this->assertSame([], $refundGateway->getCreatedRefunds());
+    }
+
+    public function testCreateOrdersTheCartLeftOverByTheStockCheck(): void
+    {
+        $stockCart = $this->groupCart(30.0, 'product-1');
+        $groupCartBuilder = new FakeSubscriptionGroupCartBuilder($this->groupCart(50.0, 'product-1', 'product-2'));
+        $groupCartBuilder->setStockResponse($stockCart);
+        $cartOrderRoute = new FakeCartOrderRoute();
+        $cartOrderRoute->setResponse($this->renewalOrder(30.0));
+
+        $creator = new RenewalOrderCreator($groupCartBuilder, $cartOrderRoute, new FakeOrderRepository(), new FakeRefundGateway(), new FakeOrderTransactionStateHandler(), new NullLogger());
+        $this->createRenewal($creator, $this->paidPayment(50.0), true);
+
+        $this->assertSame($stockCart->getCart(), $cartOrderRoute->getCalls()[0]['cart']);
+    }
+
+    public function testCreateRefundsTheAmountOfTheProductsWithoutStock(): void
+    {
+        $groupCartBuilder = new FakeSubscriptionGroupCartBuilder($this->groupCart(50.0, 'product-1', 'product-2'));
+        $groupCartBuilder->setStockResponse($this->groupCart(30.0, 'product-1'));
+        $refundGateway = new FakeRefundGateway();
+        $creator = $this->buildRefundCreator($groupCartBuilder, $this->renewalOrder(30.0), $refundGateway);
+
+        $this->createRenewal($creator, $this->paidPayment(50.0), true);
+
+        $refund = $refundGateway->getCreatedRefunds()[0];
+        $this->assertInstanceOf(CreatePaymentRefund::class, $refund);
+        $this->assertSame('payment-id', $refund->getPaymentId());
+        $this->assertSame(20.0, $refund->getAmount()->getValue());
+    }
+
+    /**
+     * Mollie still charges the old subscription amount after a price change; that difference is not
+     * caused by missing stock and must not be refunded.
+     */
+    public function testCreateDoesNotRefundAChangedProductPrice(): void
+    {
+        $groupCartBuilder = new FakeSubscriptionGroupCartBuilder($this->groupCart(40.0, 'product-1'));
+        $refundGateway = new FakeRefundGateway();
+        $creator = $this->buildRefundCreator($groupCartBuilder, $this->renewalOrder(40.0), $refundGateway);
+
+        $this->createRenewal($creator, $this->paidPayment(50.0), true);
+
+        $this->assertSame([], $refundGateway->getCreatedRefunds());
+    }
+
+    public function testCreateOrdersAllProductsAndRefundsEverythingWhenNoProductIsInStock(): void
+    {
+        $fullCart = $this->groupCart(50.0, 'product-1');
+        $groupCartBuilder = new FakeSubscriptionGroupCartBuilder($fullCart);
+        $groupCartBuilder->setStockResponse($this->groupCart(0.0));
+        $cartOrderRoute = new FakeCartOrderRoute();
+        $cartOrderRoute->setResponse($this->renewalOrder(50.0));
+        $refundGateway = new FakeRefundGateway();
+
+        $creator = new RenewalOrderCreator($groupCartBuilder, $cartOrderRoute, new FakeOrderRepository(), $refundGateway, new FakeOrderTransactionStateHandler(), new NullLogger());
+        $this->createRenewal($creator, $this->paidPayment(50.0), true);
+
+        $this->assertSame($fullCart->getCart(), $cartOrderRoute->getCalls()[0]['cart']);
+        $this->assertSame(50.0, $refundGateway->getCreatedRefunds()[0]->getAmount()?->getValue());
+    }
+
+    /**
+     * The payment webhook only moves a paid transaction to (partially) refunded; from open the
+     * transition does not exist and the order would stay open.
+     */
+    public function testCreateMarksTheTransactionPaidBeforeRefunding(): void
+    {
+        $groupCartBuilder = new FakeSubscriptionGroupCartBuilder($this->groupCart(50.0, 'product-1', 'product-2'));
+        $groupCartBuilder->setStockResponse($this->groupCart(30.0, 'product-1'));
+        $stateHandler = new FakeOrderTransactionStateHandler();
+        $cartOrderRoute = new FakeCartOrderRoute();
+        $cartOrderRoute->setResponse($this->renewalOrder(30.0));
+
+        $creator = new RenewalOrderCreator($groupCartBuilder, $cartOrderRoute, new FakeOrderRepository(), new FakeRefundGateway(), $stateHandler, new NullLogger());
+        $this->createRenewal($creator, $this->paidPayment(50.0), true);
+
+        $this->assertSame(['paid'], $stateHandler->getTransitions());
+    }
+
+    public function testCreateLogsAnErrorAndKeepsTheOrderWhenTheRefundFails(): void
+    {
+        $groupCartBuilder = new FakeSubscriptionGroupCartBuilder($this->groupCart(50.0, 'product-1', 'product-2'));
+        $groupCartBuilder->setStockResponse($this->groupCart(30.0, 'product-1'));
+        $cartOrderRoute = new FakeCartOrderRoute();
+        $cartOrderRoute->setResponse($this->renewalOrder(30.0));
+        $refundGateway = new FakeRefundGateway();
+        $refundGateway->withFailure(new \RuntimeException('Mollie API unavailable'));
+        $logger = new FakeLogger();
+
+        $creator = new RenewalOrderCreator($groupCartBuilder, $cartOrderRoute, new FakeOrderRepository(), $refundGateway, new FakeOrderTransactionStateHandler(), $logger);
+        $transaction = $this->createRenewal($creator, $this->paidPayment(50.0), true);
+
+        $this->assertSame('new-transaction-id', $transaction->getId());
+        $this->assertTrue($logger->hasRecordThatContains(LogLevel::ERROR, 'please refund manually'));
+    }
+
+    private function createRenewal(RenewalOrderCreator $creator, Payment $payment, bool $refundMissingStock): OrderTransactionEntity
+    {
+        return $creator->create(
+            new OrderEntity(),
+            'subscription-id',
+            '1 months',
+            new RenewalAddresses('billing-id', 'shipping-id'),
+            $payment,
+            Context::createDefaultContext(),
+            $refundMissingStock
+        );
+    }
+
+    private function buildRefundCreator(FakeSubscriptionGroupCartBuilder $groupCartBuilder, OrderEntity $renewalOrder, FakeRefundGateway $refundGateway): RenewalOrderCreator
+    {
+        $cartOrderRoute = new FakeCartOrderRoute();
+        $cartOrderRoute->setResponse($renewalOrder);
+
+        return new RenewalOrderCreator($groupCartBuilder, $cartOrderRoute, new FakeOrderRepository(), $refundGateway, new FakeOrderTransactionStateHandler(), new NullLogger());
+    }
+
+    private function groupCart(float $totalPrice, string ...$productIds): SubscriptionGroupCart
+    {
+        $cart = new Cart('cart-token');
+        foreach ($productIds as $productId) {
+            $cart->add(new LineItem($productId, LineItem::PRODUCT_LINE_ITEM_TYPE, $productId));
+        }
+        $cart->setPrice(new CartPrice($totalPrice, $totalPrice, $totalPrice, new CalculatedTaxCollection(), new TaxRuleCollection(), CartPrice::TAX_STATE_GROSS));
+
+        return new SubscriptionGroupCart($cart, new FakeSalesChannelContext());
+    }
+
+    private function renewalOrder(float $amountTotal): OrderEntity
+    {
+        $transaction = new OrderTransactionEntity();
+        $transaction->setId('new-transaction-id');
+
+        $order = new OrderEntity();
+        $order->setId('new-order-id');
+        $order->setOrderNumber('20000');
+        $order->setSalesChannelId('sales-channel-id');
+        $order->setAmountTotal($amountTotal);
+        $order->setTransactions(new OrderTransactionCollection([$transaction]));
+
+        return $order;
+    }
+
+    private function paidPayment(float $amount): Payment
+    {
+        $payment = new Payment('payment-id');
+        $payment->setStatus(PaymentStatus::PAID);
+        $payment->setAmount(new Money($amount, 'EUR'));
+
+        return $payment;
+    }
+
     private function captureLinkError(RenewalOrderCreator $creator, string $orderId, SubscriptionEntity $subscription): string
     {
         try {
@@ -339,7 +513,7 @@ final class RenewalOrderCreatorTest extends TestCase
             new FakeSubscriptionGroupCartBuilder(null),
             new FakeCartOrderRoute(),
             $orderRepository,
-            new NullLogger()
+            new FakeRefundGateway(),            new FakeOrderTransactionStateHandler(),            new NullLogger()
         );
     }
 

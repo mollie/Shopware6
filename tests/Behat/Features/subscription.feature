@@ -237,6 +237,58 @@ Feature: Subscription
     And the subscription status is "active"
     And the subscription amount is "23.99"
 
+  Scenario Outline: a closeout subscription product keeps the ordered quantity although the order used up the stock
+    Given payment method "eps" exists and active
+    And i select "DE" as billing country
+    And i select "EUR" as currency
+    And i select "mollie_fixture_shipment" as shipping method
+    And product "MOL_SUB_8" has stock "<stock>"
+    And product "MOL_SUB_8" with quantity "2" is in cart
+    When i start checkout with payment method "eps"
+    And select payment status "paid"
+    Then i see success page
+    And order payment status is "paid"
+    And order total is "42.99"
+    And the subscription status is "active"
+    And the subscription amount is "42.99"
+
+    Examples:
+      | stock |
+      | 2     |
+      | 3     |
+
+  Scenario Outline: a renewal refunds the closeout products that are out of stock
+    Given plugin configuration "subscriptionsRenewalStockMode" is set to "refund"
+    And payment method "eps" exists and active
+    And payment method "belfius" exists and active
+    And i select "DE" as billing country
+    And i select "EUR" as currency
+    And i select "mollie_fixture_shipment" as shipping method
+    And product "MOL_SUB_8" has stock "5"
+    And product "MOL_SUB_8" with quantity "2" is in cart
+    When i start checkout with payment method "eps"
+    And select payment status "paid"
+    Then i see success page
+    And order payment status is "paid"
+    And i remember the subscription for renewal
+    Given product "MOL_SUB_8" has stock "<stock>"
+    And product "MOL_REGULAR" with quantity "1" is in cart
+    When i start checkout with payment method "belfius"
+    And select payment status "paid"
+    Then i see success page
+    And order payment status is "paid"
+    And i remember the mollie payment id
+    When i trigger the subscription renewal webhook
+    Then the subscription has been renewed
+    And order total is "<orderTotal>"
+    And the renewal payment was refunded with "<refunded>"
+
+    Examples:
+      | stock | orderTotal | refunded |
+      | 2     | 42.99      | 0        |
+      | 1     | 23.99      | 19.00    |
+      | 0     | 42.99      | 34.89    |
+
   Scenario: a subscription product that allows one-time purchase, bought as a one-off via PayPal, is a normal order without any subscription
     Given payment method "paypal" exists and active
     And i select "DE" as billing country

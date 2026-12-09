@@ -3,6 +3,10 @@ declare(strict_types=1);
 
 namespace Mollie\Shopware\Component\Subscription;
 
+use Mollie\Shopware\Component\Mollie\CreatePaymentRefund;
+use Mollie\Shopware\Component\Mollie\Gateway\RefundGateway;
+use Mollie\Shopware\Component\Mollie\Gateway\RefundGatewayInterface;
+use Mollie\Shopware\Component\Mollie\Money;
 use Mollie\Shopware\Component\Mollie\Payment;
 use Mollie\Shopware\Component\Subscription\DAL\Subscription\SubscriptionEntity;
 use Mollie\Shopware\Component\Subscription\Route\RenewException;
@@ -12,6 +16,7 @@ use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Cart\SalesChannel\AbstractCartOrderRoute;
 use Shopware\Core\Checkout\Cart\SalesChannel\CartOrderRoute;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
+use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionStateHandler;
 use Shopware\Core\Checkout\Order\OrderCollection;
 use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Framework\Context;
@@ -34,6 +39,9 @@ final class RenewalOrderCreator
         private readonly AbstractCartOrderRoute $cartOrderRoute,
         #[Autowire(service: 'order.repository')]
         private readonly EntityRepository $orderRepository,
+        #[Autowire(service: RefundGateway::class)]
+        private readonly RefundGatewayInterface $refundGateway,
+        private readonly OrderTransactionStateHandler $transactionStateHandler,
         #[Autowire(service: 'monolog.logger.mollie')]
         private readonly LoggerInterface $logger
     ) {
@@ -45,15 +53,19 @@ final class RenewalOrderCreator
         string $intervalKey,
         RenewalAddresses $addresses,
         Payment $molliePayment,
-        Context $context
+        Context $context,
+        bool $refundMissingStock = false
     ): OrderTransactionEntity {
-        $groupCart = $this->groupCartBuilder->buildGroupCart($originalOrder, $intervalKey, $context, $addresses);
-        if ($groupCart === null) {
-            $this->logger->error('Failed to build renewal cart for subscription group', [
-                'subscriptionId' => $subscriptionId,
-                'intervalKey' => $intervalKey,
-            ]);
-            throw RenewException::invalidPaymentId($subscriptionId, (string) $molliePayment->getId());
+        $groupCart = $this->buildGroupCart($originalOrder, $subscriptionId, $intervalKey, $addresses, $molliePayment, $context, false);
+        $fullAmount = $groupCart->getCart()->getPrice()->getTotalPrice();
+
+        $outOfStock = false;
+        if ($refundMissingStock) {
+            $stockCart = $this->buildGroupCart($originalOrder, $subscriptionId, $intervalKey, $addresses, $molliePayment, $context, true);
+            $outOfStock = $stockCart->getCart()->getLineItems()->count() === 0;
+            if (! $outOfStock) {
+                $groupCart = $stockCart;
+            }
         }
 
         try {
@@ -82,7 +94,29 @@ final class RenewalOrderCreator
             throw RenewException::orderWithoutTransaction($subscriptionId, (string) $newOrder->getOrderNumber());
         }
 
-        return $this->linkTransaction($newOrder, $transaction, $molliePayment, $context);
+        $transaction = $this->linkTransaction($newOrder, $transaction, $molliePayment, $context);
+        if (! $refundMissingStock) {
+            return $transaction;
+        }
+
+        $paymentAmount = $molliePayment->getAmount();
+        if (! $paymentAmount instanceof Money) {
+            return $transaction;
+        }
+
+        // only what the stock check removed, a changed product price is no reason to refund
+        $missingAmount = min($fullAmount - $newOrder->getAmountTotal(), $paymentAmount->getValue());
+        if ($outOfStock) {
+            $this->logger->warning('No subscription product is in stock, the renewal order is fully refunded', [
+                'subscriptionId' => $subscriptionId,
+                'orderNumber' => (string) $newOrder->getOrderNumber(),
+            ]);
+            $missingAmount = $paymentAmount->getValue();
+        }
+
+        $this->refund($transaction, $molliePayment, new Money(round($missingAmount, 2), $paymentAmount->getCurrency()), $newOrder, $context);
+
+        return $transaction;
     }
 
     public function linkExistingOrder(string $orderId, SubscriptionEntity $subscription, Payment $molliePayment, Context $context): OrderTransactionEntity
@@ -125,6 +159,56 @@ final class RenewalOrderCreator
         $this->logger->info('Subscription renewal is linked to an existing order', $logData);
 
         return $this->linkTransaction($order, $transaction, $molliePayment, $context);
+    }
+
+    private function buildGroupCart(
+        OrderEntity $originalOrder,
+        string $subscriptionId,
+        string $intervalKey,
+        RenewalAddresses $addresses,
+        Payment $molliePayment,
+        Context $context,
+        bool $validateStock
+    ): SubscriptionGroupCart {
+        $groupCart = $this->groupCartBuilder->buildGroupCart($originalOrder, $intervalKey, $context, $addresses, $validateStock);
+        if ($groupCart === null) {
+            $this->logger->error('Failed to build renewal cart for subscription group', [
+                'subscriptionId' => $subscriptionId,
+                'intervalKey' => $intervalKey,
+            ]);
+            throw RenewException::invalidPaymentId($subscriptionId, (string) $molliePayment->getId());
+        }
+
+        return $groupCart;
+    }
+
+    private function refund(OrderTransactionEntity $transaction, Payment $molliePayment, Money $amount, OrderEntity $order, Context $context): void
+    {
+        if ($amount->getValue() <= 0.0) {
+            return;
+        }
+
+        $orderNumber = (string) $order->getOrderNumber();
+        $logData = [
+            'orderNumber' => $orderNumber,
+            'paymentId' => $molliePayment->getId(),
+            'refundAmount' => $amount->getValue(),
+        ];
+        $description = sprintf('Refund of subscription products without stock for order %s', $orderNumber);
+
+        // the webhook only moves a paid transaction to refunded, from open the transition does not exist
+        $this->transactionStateHandler->paid($transaction->getId(), $context);
+
+        try {
+            $this->refundGateway->createRefund(new CreatePaymentRefund($molliePayment->getId(), $amount, $description), $orderNumber, $order->getSalesChannelId());
+        } catch (\Throwable $exception) {
+            $logData['error'] = $exception->getMessage();
+            $this->logger->error('Refund of subscription products without stock failed, please refund manually', $logData);
+
+            return;
+        }
+
+        $this->logger->info('Refunded subscription products without stock', $logData);
     }
 
     /**

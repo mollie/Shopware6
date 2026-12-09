@@ -12,6 +12,7 @@ interface SubscriptionGroupCartBuilderInterface
         OrderEntity $order,
         string $intervalKey,
         Context $context,
-        ?RenewalAddresses $addresses = null
+        ?RenewalAddresses $addresses = null,
+        bool $validateStock = false
     ): ?SubscriptionGroupCart;
 }
