@@ -10,6 +10,7 @@ use Shopware\Core\Framework\Struct\Struct;
 final class ExpressComponentsSettings extends Struct
 {
     use JsonSerializableTrait;
+    public const KEY_ENABLED = 'expressComponentsEnabled';
     public const KEY_RESTRICTIONS = 'expressComponentsRestrictions';
 
     private VisibilityRestrictionCollection $restrictions;

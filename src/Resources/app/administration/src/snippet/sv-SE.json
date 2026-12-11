@@ -121,6 +121,9 @@
                 },
                 "success": "Förfrågan om hjälp har skickats framgångsrikt. Vi gör vårt bästa för att svara så snart som möjligt",
                 "error": "Det uppstod ett problem när mailet skickades via Shopware. Vänligen försök igen eller kontakta oss direkt via e-post."
+            },
+            "expressComponents": {
+                "betaWarning": "Express Components är i öppen beta och måste först aktiveras av Mollie för ditt konto. Det räcker inte att aktivera dem här. Kontakta Mollie support om du är intresserad."
             }
         },
         "rules": {

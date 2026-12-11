@@ -6,6 +6,7 @@ import './module/mollie-payments/components/mollie-pluginconfig-section-capture'
 import './module/mollie-payments/components/mollie-pluginconfig-section-rounding';
 import './module/mollie-payments/components/mollie-pluginconfig-support-modal';
 import './module/mollie-payments/components/mollie-pluginconfig-section-order-lifetime-warning';
+import './module/mollie-payments/components/mollie-pluginconfig-section-express-components-beta';
 import './module/mollie-payments/components/mollie-pluginconfig-element-orderstate-select';
 import './init/api-service.init';
 import './extension/sw-flow-sequence-action';

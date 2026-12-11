@@ -171,33 +171,23 @@ final class SettingsServiceTest extends TestCase
         $this->assertSame(['confirm'], $settings->getRestrictions()->toArray());
     }
 
-    public function testExpressComponentsStayOffWhileTheBetaFlagIsNotSet(): void
+    public function testExpressComponentsStayOffWhileNotConfigured(): void
     {
         $settings = $this->settingsService()->getExpressComponentsSettings();
 
         $this->assertFalse($settings->isEnabled());
+        $this->assertCount(0, $settings->getRestrictions());
     }
 
-    public function testExpressComponentsRestrictionsFallBackToTheEnvironment(): void
+    public function testExpressComponentsAreReadFromThePluginConfiguration(): void
     {
-        $settingsService = $this->settingsService(
-            expressComponentsEnabled: '1',
-            expressComponentsRestrictions: 'cart offcanvas'
-        );
+        $this->systemConfigService->set(SettingsService::SYSTEM_CONFIG_DOMAIN . '.' . ExpressComponentsSettings::KEY_ENABLED, true);
+        $this->systemConfigService->set(SettingsService::SYSTEM_CONFIG_DOMAIN . '.' . ExpressComponentsSettings::KEY_RESTRICTIONS, ['cart', 'foo']);
 
-        $settings = $settingsService->getExpressComponentsSettings();
+        $settings = $this->settingsService()->getExpressComponentsSettings();
 
         $this->assertTrue($settings->isEnabled());
-        $this->assertSame(['cart', 'offcanvas'], $settings->getRestrictions()->toArray());
-    }
-
-    public function testMerchantConfigurationBeatsTheExpressComponentsEnvironmentFallback(): void
-    {
-        $this->systemConfigService->set(SettingsService::SYSTEM_CONFIG_DOMAIN . '.' . ExpressComponentsSettings::KEY_RESTRICTIONS, ['confirm']);
-
-        $settings = $this->settingsService(expressComponentsEnabled: '1', expressComponentsRestrictions: 'cart')->getExpressComponentsSettings();
-
-        $this->assertSame(['confirm'], $settings->getRestrictions()->toArray());
+        $this->assertSame(['cart'], $settings->getRestrictions()->toArray());
     }
 
     public function testDevAndCypressModeAreReportedFromTheEnvironment(): void
@@ -322,9 +312,7 @@ final class SettingsServiceTest extends TestCase
         ?string $paypalExpressEnabled = null,
         ?string $paypalExpressStyle = '1',
         ?string $paypalExpressShape = '1',
-        ?string $paypalExpressRestrictions = '',
-        ?string $expressComponentsEnabled = null,
-        ?string $expressComponentsRestrictions = ''
+        ?string $paypalExpressRestrictions = ''
     ): SettingsService {
         return new SettingsService(
             $this->systemConfigService,
@@ -333,9 +321,7 @@ final class SettingsServiceTest extends TestCase
             $paypalExpressEnabled,
             $paypalExpressStyle,
             $paypalExpressShape,
-            $paypalExpressRestrictions,
-            $expressComponentsEnabled,
-            $expressComponentsRestrictions
+            $paypalExpressRestrictions
         );
     }
 }

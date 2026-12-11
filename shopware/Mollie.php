@@ -7,6 +7,7 @@ final class Mollie
 {
     public const EXTENSION = 'mollie_payments';
     public const ROUNDING_PRECISION = 2;
+    public const PAYMENT_METHOD_TECHNICAL_NAME_PREFIX = 'payment_mollie_';
 
     /**
      * Line item payload flag that marks a line item as the subscription variant of a product.

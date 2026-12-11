@@ -121,6 +121,9 @@
                 },
                 "success": "Tukipyyntö on lähetetty onnistuneesti. Teemme parhaamme vastataksemme sinulle mahdollisimman pian",
                 "error": "Sähköpostin lähettämisessä Shopwaren kautta ilmeni ongelma. Yritä uudelleen tai ota yhteyttä suoraan sähköpostitse."
+            },
+            "expressComponents": {
+                "betaWarning": "Express Components on avoimessa betassa, ja Mollien on ensin aktivoitava se tilillesi. Pelkkä käyttöönotto täällä ei riitä. Ota yhteyttä Mollien tukeen, jos olet kiinnostunut."
             }
         },
         "rules": {

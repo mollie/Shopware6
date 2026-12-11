@@ -4,15 +4,16 @@
    ajax and inline scripts in injected markup are never executed.
 
    `applePayVisible`, `googlePayVisible` and `paypalExpressVisible` control the matching button
-   inside the component: false hides it, true or not passed leaves it on automatic. #}
+   inside the component: false hides it, true or not passed leaves it on automatic. Apple Pay and
+   PayPal are hidden as well while their payment method is not active in the sales channel. #}
 {% set mollieExpress = page.extensions.mollieExpressComponents|default(null) %}
 
 {% if mollieExpress is not null and mollieExpress.clientAccessToken is not empty %}
     {% set mollieExpressOptions = {
         buttons: {
-            applepay: { visibility: (applePayVisible ?? true) ? 'automatic' : 'hidden' },
+            applepay: { visibility: ('applepay' in mollieExpress.activeMethods and (applePayVisible ?? true)) ? 'automatic' : 'hidden' },
             googlepay: { visibility: (googlePayVisible ?? true) ? 'automatic' : 'hidden' },
-            paypal: { visibility: (paypalExpressVisible ?? true) ? 'automatic' : 'hidden' }
+            paypal: { visibility: ('paypal' in mollieExpress.activeMethods and (paypalExpressVisible ?? true)) ? 'automatic' : 'hidden' }
         }
     } %}
 

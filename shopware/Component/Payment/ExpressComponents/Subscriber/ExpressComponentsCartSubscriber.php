@@ -3,10 +3,14 @@ declare(strict_types=1);
 
 namespace Mollie\Shopware\Component\Payment\ExpressComponents\Subscriber;
 
+use Mollie\Shopware\Component\Mollie\PaymentMethod;
+use Mollie\Shopware\Component\Mollie\PaymentMethodCollection;
 use Mollie\Shopware\Component\Payment\ExpressComponents\ExpressComponentsData;
 use Mollie\Shopware\Component\Payment\ExpressComponents\Route\AbstractCreateSessionRoute;
 use Mollie\Shopware\Component\Payment\ExpressComponents\Route\CreateSessionRoute;
 use Mollie\Shopware\Component\Payment\ExpressMethod\VisibilityRestriction;
+use Mollie\Shopware\Component\Payment\PaymentMethodRepository;
+use Mollie\Shopware\Component\Payment\PaymentMethodRepositoryInterface;
 use Mollie\Shopware\Component\Settings\AbstractSettingsService;
 use Mollie\Shopware\Component\Settings\SettingsService;
 use Psr\Log\LoggerInterface;
@@ -36,6 +40,8 @@ final class ExpressComponentsCartSubscriber implements EventSubscriberInterface
         private AbstractSettingsService $settings,
         #[Autowire(service: CreateSessionRoute::class)]
         private AbstractCreateSessionRoute $createSessionRoute,
+        #[Autowire(service: PaymentMethodRepository::class)]
+        private PaymentMethodRepositoryInterface $paymentMethodRepository,
         #[Autowire(service: 'monolog.logger.mollie')]
         private LoggerInterface $logger
     ) {
@@ -124,7 +130,8 @@ final class ExpressComponentsCartSubscriber implements EventSubscriberInterface
                 true,
                 $restrictions->toArray(),
                 $response->getSessionId(),
-                $response->getClientAccessToken()
+                $response->getClientAccessToken(),
+                $this->getActiveMethods($salesChannelContext)
             ));
         } catch (\Throwable $exception) {
             $this->logger->error('Failed to assign express components data to storefront', [
@@ -132,5 +139,17 @@ final class ExpressComponentsCartSubscriber implements EventSubscriberInterface
                 'salesChannelId' => $salesChannelId,
             ]);
         }
+    }
+
+    /**
+     * Google Pay has no own payment method in the plugin and is left to Mollie.
+     *
+     * @return string[]
+     */
+    private function getActiveMethods(SalesChannelContext $salesChannelContext): array
+    {
+        $methods = new PaymentMethodCollection([PaymentMethod::APPLEPAY, PaymentMethod::PAYPAL]);
+
+        return $this->paymentMethodRepository->filterActive($methods, $salesChannelContext)->toArray();
     }
 }
