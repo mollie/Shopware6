@@ -121,6 +121,9 @@
                 },
                 "success": "The suport request has been successfully sent. We do our best to reply as soon as possible",
                 "error": "Probléma lépett fel a levél Shopware-en keresztüli elküldésekor. Kérjük, próbálja újra, vagy lépjen közvetlenül kapcsolatba velünk emailben."
+            },
+            "expressComponents": {
+                "betaWarning": "Az Express Components nyílt bétában van, és a Mollie-nak először aktiválnia kell a fiókodhoz. Az itteni bekapcsolás önmagában nem elég. Ha érdekel, fordulj a Mollie ügyfélszolgálatához."
             }
         },
         "rules": {

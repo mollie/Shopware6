@@ -121,6 +121,9 @@
                 },
                 "success": "Atbalsta pieprasījums ir veiksmīgi nosūtīts. Mēs darām visu iespējamo, lai atbildētu cik ātri vien iespējams.",
                 "error": "Radās problēma, nosūtot e-pastu caur Shopware. Lūdzu, mēģiniet vēlreiz vai sazinieties ar mums tieši pa e-pastu."
+            },
+            "expressComponents": {
+                "betaWarning": "Express Components ir atvērtajā beta versijā, un Mollie tās vispirms jāaktivizē jūsu kontam. Ar ieslēgšanu šeit vien nepietiek. Ja esat ieinteresēts, sazinieties ar Mollie atbalsta dienestu."
             }
         },
         "rules": {

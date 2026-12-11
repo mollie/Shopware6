@@ -121,6 +121,9 @@
                 },
                 "success": "Toetuse taotlus on edukalt saadetud. Teeme oma parima, et vastata võimalikult kiiresti",
                 "error": "E-kirja saatmisel Shopware'i kaudu ilmnes probleem. Palun proovi uuesti või võta meiega otse ühendust e-posti teel."
+            },
+            "expressComponents": {
+                "betaWarning": "Express Components on avatud beetaversioonis ja Mollie peab need esmalt teie kontol aktiveerima. Ainult siin sisselülitamisest ei piisa. Huvi korral võtke ühendust Mollie toega."
             }
         },
         "rules": {

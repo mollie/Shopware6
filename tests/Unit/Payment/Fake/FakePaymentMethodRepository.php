@@ -4,9 +4,11 @@ declare(strict_types=1);
 namespace Mollie\Shopware\Unit\Payment\Fake;
 
 use Mollie\Shopware\Component\Mollie\PaymentMethod;
+use Mollie\Shopware\Component\Mollie\PaymentMethodCollection as MolliePaymentMethodCollection;
 use Mollie\Shopware\Component\Payment\PaymentMethodRepositoryInterface;
 use Shopware\Core\Checkout\Payment\PaymentMethodCollection;
 use Shopware\Core\Framework\Context;
+use Shopware\Core\System\SalesChannel\SalesChannelContext;
 
 final class FakePaymentMethodRepository implements PaymentMethodRepositoryInterface
 {
@@ -48,6 +50,11 @@ final class FakePaymentMethodRepository implements PaymentMethodRepositoryInterf
     public function getIdByPaymentMethod(PaymentMethod $paymentMethod, string $salesChannelId, Context $context): ?string
     {
         return $this->fakeId;
+    }
+
+    public function filterActive(MolliePaymentMethodCollection $paymentMethods, SalesChannelContext $salesChannelContext): MolliePaymentMethodCollection
+    {
+        return $this->fakeId === null ? new MolliePaymentMethodCollection() : $paymentMethods;
     }
 
     public function findAllMollieMethods(Context $context): PaymentMethodCollection
