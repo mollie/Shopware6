@@ -7,6 +7,7 @@ use Mollie\Shopware\Component\Payment\ExpressComponents\DAL\SessionPaymentCollec
 use Mollie\Shopware\Component\Payment\ExpressComponents\ExpiredSessionPaymentTaskHandler;
 use Mollie\Shopware\Component\Payment\ExpressComponents\SessionPaymentRepository;
 use Mollie\Shopware\Component\Settings\SettingsService;
+use Mollie\Shopware\Component\Settings\Struct\ExpressComponentsSettings;
 use Mollie\Shopware\Integration\Data\ShopwareTestBehaviour;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -49,13 +50,13 @@ final class ExpiredSessionPaymentTaskHandlerTest extends TestCase
 
     public function testExpiredSessionsAreDeletedFromTheDatabase(): void
     {
-        $this->createHandler(expressComponentsEnabled: '1')->run();
+        $this->createHandler(true)->run();
 
         $this->assertSame([self::UNPAID_FRESH, self::PAID_FRESH], $this->getRemainingEntries());
     }
 
     #[DataProvider('disabledExpressComponentsProvider')]
-    public function testNothingIsDeletedWhileExpressComponentsAreDisabled(?string $expressComponentsEnabled): void
+    public function testNothingIsDeletedWhileExpressComponentsAreDisabled(?bool $expressComponentsEnabled): void
     {
         $this->createHandler($expressComponentsEnabled)->run();
 
@@ -63,17 +64,17 @@ final class ExpiredSessionPaymentTaskHandlerTest extends TestCase
     }
 
     /**
-     * @return array<string, array{?string}>
+     * @return array<string, array{?bool}>
      */
     public static function disabledExpressComponentsProvider(): array
     {
         return [
             'not configured' => [null],
-            'switched off' => ['0'],
+            'switched off' => [false],
         ];
     }
 
-    private function createHandler(?string $expressComponentsEnabled): ExpiredSessionPaymentTaskHandler
+    private function createHandler(?bool $expressComponentsEnabled): ExpiredSessionPaymentTaskHandler
     {
         /** @var SystemConfigService $systemConfigService */
         $systemConfigService = $this->getContainer()->get(SystemConfigService::class);
@@ -84,7 +85,8 @@ final class ExpiredSessionPaymentTaskHandlerTest extends TestCase
         /** @var SessionPaymentRepository $sessionPaymentRepository */
         $sessionPaymentRepository = $this->getContainer()->get(SessionPaymentRepository::class);
 
-        $settingsService = new SettingsService($systemConfigService, expressComponentsEnabled: $expressComponentsEnabled);
+        $systemConfigService->set(SettingsService::SYSTEM_CONFIG_DOMAIN . '.' . ExpressComponentsSettings::KEY_ENABLED, $expressComponentsEnabled);
+        $settingsService = new SettingsService($systemConfigService);
 
         return new ExpiredSessionPaymentTaskHandler(
             $scheduledTaskRepository,

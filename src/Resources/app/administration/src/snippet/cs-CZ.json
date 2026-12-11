@@ -121,6 +121,9 @@
                 },
                 "success": "Žádost o podporu byla úspěšně odeslána. Děláme vše pro to, abychom odpověděli co nejdříve",
                 "error": "Došlo k problému při odesílání e-mailu přes Shopware. Prosím zkuste to znovu nebo nás kontaktujte přímo e-mailem."
+            },
+            "expressComponents": {
+                "betaWarning": "Express Components jsou v otevřené betě a Mollie je musí nejprve aktivovat pro váš účet. Samotné zapnutí zde nestačí. Máte-li zájem, kontaktujte podporu Mollie."
             }
         },
         "rules": {

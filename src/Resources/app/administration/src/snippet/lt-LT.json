@@ -121,6 +121,9 @@
                 },
                 "success": "Pagalbos užklausa buvo sėkmingai išsiųsta. Mes pasistengsime atsakyti kuo greičiau",
                 "error": "Siunčiant laišką per Shopware įvyko klaida. Bandykite dar kartą arba susisiekite su mumis tiesiogiai el. paštu."
+            },
+            "expressComponents": {
+                "betaWarning": "Express Components yra atvirojoje beta versijoje, todėl Mollie pirmiausia turi juos aktyvuoti jūsų paskyrai. Vien įjungti čia nepakanka. Jei domitės, susisiekite su Mollie pagalba."
             }
         },
         "rules": {

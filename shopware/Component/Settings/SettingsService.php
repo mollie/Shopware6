@@ -39,8 +39,6 @@ final class SettingsService extends AbstractSettingsService
     private int $paypalExpressStyle = 1;
     private int $paypalExpressShape = 1;
     private string $paypalExpressRestrictions = '';
-    private bool $expressComponentsEnabled = false;
-    private string $expressComponentsRestrictions = '';
 
     public function __construct(
         private SystemConfigService $systemConfigService,
@@ -55,11 +53,7 @@ final class SettingsService extends AbstractSettingsService
         #[Autowire(env: 'default::MOLLIE_PAYPAL_EXPRESS_BUTTON_SHAPE')]
         ?string $paypalExpressShape = '1',
         #[Autowire(env: 'default::MOLLIE_PAYPAL_EXPRESS_BUTTON_RESTRICTIONS')]
-        ?string $paypalExpressRestrictions = '',
-        #[Autowire(env: 'default::MOLLIE_EXPRESS_COMPONENTS_BETA')]
-        ?string $expressComponentsEnabled = null,
-        #[Autowire(env: 'default::MOLLIE_EXPRESS_COMPONENTS_RESTRICTIONS')]
-        ?string $expressComponentsRestrictions = ''
+        ?string $paypalExpressRestrictions = ''
     ) {
         if ($devMode !== null) {
             $this->devMode = (bool) $devMode;
@@ -79,13 +73,6 @@ final class SettingsService extends AbstractSettingsService
             }
             if ($paypalExpressRestrictions !== null) {
                 $this->paypalExpressRestrictions = $paypalExpressRestrictions;
-            }
-        }
-
-        if ($expressComponentsEnabled !== null) {
-            $this->expressComponentsEnabled = (bool) $expressComponentsEnabled;
-            if ($expressComponentsRestrictions !== null) {
-                $this->expressComponentsRestrictions = $expressComponentsRestrictions;
             }
         }
     }
@@ -143,11 +130,8 @@ final class SettingsService extends AbstractSettingsService
         }
 
         $shopwareSettings = $this->getMollieSettings($salesChannelId);
-        $fallbackRestrictions = explode(' ', trim($this->expressComponentsRestrictions));
-        $restrictions = $shopwareSettings[ExpressComponentsSettings::KEY_RESTRICTIONS] ?? $fallbackRestrictions;
-
-        $settings = new ExpressComponentsSettings($this->expressComponentsEnabled);
-        $settings->setRestrictions(VisibilityRestrictionCollection::fromArray($restrictions));
+        $settings = new ExpressComponentsSettings((bool) ($shopwareSettings[ExpressComponentsSettings::KEY_ENABLED] ?? false));
+        $settings->setRestrictions(VisibilityRestrictionCollection::fromArray($shopwareSettings[ExpressComponentsSettings::KEY_RESTRICTIONS] ?? []));
 
         $this->settingsCache[$cacheKey] = $settings;
 

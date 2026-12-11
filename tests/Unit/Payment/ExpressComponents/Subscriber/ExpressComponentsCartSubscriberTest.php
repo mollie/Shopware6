@@ -16,6 +16,7 @@ use Mollie\Shopware\Unit\Fake\FakeOrderSearchRepository;
 use Mollie\Shopware\Unit\Fake\FakeSalesChannelContext;
 use Mollie\Shopware\Unit\Fake\FakeSettingsService;
 use Mollie\Shopware\Unit\Payment\ExpressComponents\Fake\FakeSessionBuilder;
+use Mollie\Shopware\Unit\Payment\Fake\FakePaymentMethodRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Checkout\Cart\Cart;
@@ -46,6 +47,22 @@ final class ExpressComponentsCartSubscriberTest extends TestCase
         $subscriber->onCartPageLoaded(new CheckoutCartPageLoadedEvent($page, new FakeSalesChannelContext(), new Request()));
 
         $this->assertSame('token_cart', $this->expressComponentsData($page)->getClientAccessToken());
+    }
+
+    public function testOnlyActivePaymentMethodsAreOfferedInTheComponent(): void
+    {
+        $activePage = $this->cartPage();
+        $this->subscriber(enabled: true, paymentMethodId: 'method-id')
+            ->onCartPageLoaded(new CheckoutCartPageLoadedEvent($activePage, new FakeSalesChannelContext(), new Request()))
+        ;
+
+        $inactivePage = $this->cartPage();
+        $this->subscriber(enabled: true)
+            ->onCartPageLoaded(new CheckoutCartPageLoadedEvent($inactivePage, new FakeSalesChannelContext(), new Request()))
+        ;
+
+        $this->assertSame(['applepay', 'paypal'], $this->expressComponentsData($activePage)->getActiveMethods());
+        $this->assertSame([], $this->expressComponentsData($inactivePage)->getActiveMethods());
     }
 
     public function testAPageTheMerchantSwitchedTheComponentOffForGetsNoSession(): void
@@ -88,7 +105,7 @@ final class ExpressComponentsCartSubscriberTest extends TestCase
         $this->assertSame('token_order', $this->expressComponentsData($page)->getClientAccessToken());
     }
 
-    private function subscriber(bool $enabled, ?VisibilityRestrictionCollection $restrictions = null): ExpressComponentsCartSubscriber
+    private function subscriber(bool $enabled, ?VisibilityRestrictionCollection $restrictions = null, ?string $paymentMethodId = null): ExpressComponentsCartSubscriber
     {
         $settings = new ExpressComponentsSettings($enabled);
         if ($restrictions instanceof VisibilityRestrictionCollection) {
@@ -106,6 +123,7 @@ final class ExpressComponentsCartSubscriberTest extends TestCase
         return new ExpressComponentsCartSubscriber(
             new FakeSettingsService(expressComponentsSettings: $settings),
             $route,
+            new FakePaymentMethodRepository($paymentMethodId),
             new FakeLogger()
         );
     }

@@ -121,6 +121,9 @@
                 },
                 "success": "Beiðni um stuðning hefur verið send með góðum árangri. Við gerum okkar besta til að svara eins fljótt og auðið er",
                 "error": "Það kom upp vandamál þegar sendingin var send með Shopware. Vinsamlegast reyndu aftur eða hafðu samband við okkur beint í gegnum tölvupóst."
+            },
+            "expressComponents": {
+                "betaWarning": "Express Components eru í opinni beta-útgáfu og Mollie þarf fyrst að virkja þá fyrir reikninginn þinn. Það dugar ekki að virkja þá hér. Hafðu samband við þjónustuver Mollie ef þú hefur áhuga."
             }
         },
         "rules": {

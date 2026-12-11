@@ -9,6 +9,7 @@ use Mollie\Shopware\Component\Payment\Action\Finalize;
 use Mollie\Shopware\Component\Payment\Action\FinalizeInterface;
 use Mollie\Shopware\Component\Payment\Action\Pay;
 use Mollie\Shopware\Component\Payment\Action\PayInterface;
+use Mollie\Shopware\Mollie;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
@@ -49,6 +50,6 @@ trait MolliePaymentHandlerTrait
 
     public function getTechnicalName(): string
     {
-        return 'payment_mollie_' . $this->getPaymentMethod()->value;
+        return Mollie::PAYMENT_METHOD_TECHNICAL_NAME_PREFIX . $this->getPaymentMethod()->value;
     }
 }
