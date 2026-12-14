@@ -14,12 +14,14 @@ final class ExpressComponentsData extends Struct
 
     /**
      * @param string[] $restrictions
+     * @param string[] $activeMethods
      */
     public function __construct(
         private bool $enabled,
         private array $restrictions = [],
         private string $sessionId = '',
-        private string $clientAccessToken = ''
+        private string $clientAccessToken = '',
+        private array $activeMethods = []
     ) {
     }
 
@@ -44,5 +46,13 @@ final class ExpressComponentsData extends Struct
     public function getClientAccessToken(): string
     {
         return $this->clientAccessToken;
+    }
+
+    /**
+     * @return string[]
+     */
+    public function getActiveMethods(): array
+    {
+        return $this->activeMethods;
     }
 }

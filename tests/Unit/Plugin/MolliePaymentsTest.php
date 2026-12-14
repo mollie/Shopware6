@@ -13,6 +13,8 @@ use Psr\Log\NullLogger;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\Plugin\Context\InstallContext;
 use Shopware\Core\Framework\Plugin\Context\UninstallContext;
+use Shopware\Core\System\SystemConfig\SystemConfigService;
+use Shopware\Core\Test\Stub\SystemConfigService\StaticSystemConfigService;
 use Symfony\Component\DependencyInjection\Container;
 
 /**
@@ -24,12 +26,22 @@ final class MolliePaymentsTest extends TestCase
 {
     public function testInstallingThePluginRunsItsDatabaseMigrations(): void
     {
-        $plugin = $this->plugin(new Container());
+        $plugin = $this->plugin($this->containerWithConfig(new StaticSystemConfigService()));
         $migrations = new FakeMigrationCollection();
 
         $plugin->install($this->installContext($plugin, $migrations));
 
         $this->assertSame(1, $migrations->getMigrateInPlaceCount());
+    }
+
+    public function testNewInstallationsGetExpressComponentsEnabled(): void
+    {
+        $systemConfig = new StaticSystemConfigService();
+        $plugin = $this->plugin($this->containerWithConfig($systemConfig));
+
+        $plugin->install($this->installContext($plugin, new FakeMigrationCollection()));
+
+        $this->assertTrue($systemConfig->get('MolliePayments.config.expressComponentsEnabled'));
     }
 
     /**
@@ -77,6 +89,14 @@ final class MolliePaymentsTest extends TestCase
         $plugin->setContainer($container);
 
         return $plugin;
+    }
+
+    private function containerWithConfig(StaticSystemConfigService $systemConfig): Container
+    {
+        $container = new Container();
+        $container->set(SystemConfigService::class, $systemConfig);
+
+        return $container;
     }
 
     private function containerWith(FakeDataRemover $dataRemover): Container

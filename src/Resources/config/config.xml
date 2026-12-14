@@ -843,6 +843,216 @@
             <helpText lang="sk-SK">Ak je táto možnosť povolená, uložené kreditné karty sa nebudú na stránke pokladne zobrazovať ako vizuálne karty.</helpText><helpText lang="bg-BG">Ако е активирано, запазените кредитни карти няма да се показват като визуални карти на страницата за плащане.</helpText>
         </input-field>
     </card>
+    <card>
+        <title>Express Components</title>
+        <title lang="de-DE">Express Components</title>
+        <title lang="nl-NL">Express Components</title>
+        <title lang="it-IT">Express Components</title>
+        <title lang="pt-PT">Express Components</title>
+        <title lang="es-ES">Express Components</title>
+        <title lang="sv-SE">Express Components</title>
+        <title lang="nb-NO">Express Components</title>
+        <title lang="pl-PL">Express Components</title>
+        <title lang="cs-CZ">Express Components</title>
+        <title lang="sl-SI">Express Components</title>
+        <title lang="hu-HU">Express Components</title>
+        <title lang="fi-FI">Express Components</title>
+        <title lang="da-DK">Express Components</title>
+        <title lang="el-GR">Express Components</title>
+        <title lang="hr-HR">Express Components</title>
+        <title lang="et-EE">Express Components</title>
+        <title lang="is-IS">Express Components</title>
+        <title lang="lt-LT">Express Components</title>
+        <title lang="lv-LV">Express Components</title>
+        <title lang="ro-RO">Express Components</title>
+        <title lang="sk-SK">Express Components</title>
+        <title lang="bg-BG">Express Components</title>
+        <component name="mollie-pluginconfig-section-express-components-beta">
+            <name>molliePluginConfigSectionExpressComponentsBeta</name>
+        </component>
+        <input-field type="bool">
+            <name>expressComponentsEnabled</name>
+            <label>Enable Express Components</label>
+            <label lang="de-DE">Express Components aktivieren</label>
+            <label lang="nl-NL">Express Components inschakelen</label>
+            <label lang="it-IT">Attiva Express Components</label>
+            <label lang="pt-PT">Ativar Express Components</label>
+            <label lang="es-ES">Activar Express Components</label>
+            <label lang="sv-SE">Aktivera Express Components</label>
+            <label lang="nb-NO">Aktiver Express Components</label>
+            <label lang="pl-PL">Włącz Express Components</label>
+            <label lang="cs-CZ">Povolit Express Components</label>
+            <label lang="sl-SI">Omogoči Express Components</label>
+            <label lang="hu-HU">Express Components engedélyezése</label>
+            <label lang="fi-FI">Ota Express Components käyttöön</label>
+            <label lang="da-DK">Aktiver Express Components</label>
+            <label lang="el-GR">Ενεργοποίηση Express Components</label>
+            <label lang="hr-HR">Omogući Express Components</label>
+            <label lang="et-EE">Aktiveeri Express Components</label>
+            <label lang="is-IS">Virkja Express Components</label>
+            <label lang="lt-LT">Įjungti Express Components</label>
+            <label lang="lv-LV">Iespējot Express Components</label>
+            <label lang="ro-RO">Activează Express Components</label>
+            <label lang="sk-SK">Povoliť Express Components</label>
+            <label lang="bg-BG">Активиране на Express Components</label>
+            <defaultValue>false</defaultValue>
+        </input-field>
+        <input-field type="multi-select">
+            <name>expressComponentsRestrictions</name>
+            <label>Express Components Display Restrictions</label>
+            <label lang="de-DE">Express Components Anzeige Einschränkungen</label>
+            <label lang="nl-NL">Express Components weergavebeperkingen</label>
+            <label lang="it-IT">Restrizioni di visualizzazione di Express Components</label>
+            <label lang="pt-PT">Restrições de exibição dos Express Components</label>
+            <label lang="es-ES">Restricciones de visualización de Express Components</label>
+            <label lang="sv-SE">Visningsbegränsningar för Express Components</label>
+            <label lang="nb-NO">Visningsbegrensninger for Express Components</label>
+            <label lang="pl-PL">Ograniczenia wyświetlania Express Components</label>
+            <label lang="cs-CZ">Omezení zobrazení Express Components</label>
+            <label lang="sl-SI">Omejitve prikaza Express Components</label>
+            <label lang="hu-HU">Express Components megjelenítési korlátozások</label>
+            <label lang="fi-FI">Express Components -näyttörajoitukset</label>
+            <label lang="da-DK">Visningsbegrænsninger for Express Components</label>
+            <label lang="el-GR">Περιορισμοί εμφάνισης Express Components</label>
+            <label lang="hr-HR">Ograničenja prikaza Express Components</label>
+            <label lang="et-EE">Express Components kuvamispiirangud</label>
+            <label lang="is-IS">Birtingartakmarkanir Express Components</label>
+            <label lang="lt-LT">Express Components rodymo apribojimai</label>
+            <label lang="lv-LV">Express Components attēlošanas ierobežojumi</label>
+            <label lang="ro-RO">Restricții de afișare Express Components</label>
+            <label lang="sk-SK">Obmedzenia zobrazenia Express Components</label>
+            <label lang="bg-BG">Ограничения за показване на Express Components</label>
+            <helpText>Restrict Express Components from being displayed on these pages. Only the express buttons of payment methods that are active in the sales channel are shown.</helpText>
+            <helpText lang="de-DE">Verhindere die Anzeige der Express Components auf den hier gewählten Seiten. Es werden nur Express-Buttons von Zahlungsarten angezeigt, die im Verkaufskanal aktiv sind.</helpText>
+            <helpText lang="nl-NL">Voorkom dat Express Components op deze pagina's worden weergegeven. Alleen express-knoppen van betaalmethoden die in het verkoopkanaal actief zijn, worden getoond.</helpText>
+            <helpText lang="it-IT">Limitare la visualizzazione di Express Components in queste pagine. Vengono mostrati solo i pulsanti express dei metodi di pagamento attivi nel canale di vendita.</helpText>
+            <helpText lang="pt-PT">Impede a exibição dos Express Components nestas páginas. Só são mostrados os botões express dos métodos de pagamento ativos no canal de vendas.</helpText>
+            <helpText lang="es-ES">Impide que Express Components se muestren en estas páginas. Solo se muestran los botones express de los métodos de pago activos en el canal de ventas.</helpText>
+            <helpText lang="sv-SE">Förhindra att Express Components visas på dessa sidor. Endast expressknappar för betalningsmetoder som är aktiva i försäljningskanalen visas.</helpText>
+            <helpText lang="nb-NO">Hindre at Express Components vises på disse sidene. Kun ekspressknapper for betalingsmetoder som er aktive i salgskanalen vises.</helpText>
+            <helpText lang="pl-PL">Zablokuj wyświetlanie Express Components na tych stronach. Wyświetlane są tylko przyciski express metod płatności aktywnych w kanale sprzedaży.</helpText>
+            <helpText lang="cs-CZ">Zabraňte zobrazení Express Components na těchto stránkách. Zobrazí se pouze expresní tlačítka platebních metod aktivních v prodejním kanálu.</helpText>
+            <helpText lang="sl-SI">Preprečite prikaz Express Components na teh straneh. Prikazani so samo hitri gumbi plačilnih metod, ki so aktivne v prodajnem kanalu.</helpText>
+            <helpText lang="hu-HU">Az Express Components megjelenítésének tiltása ezeken az oldalakon. Csak az értékesítési csatornában aktív fizetési módok expressz gombjai jelennek meg.</helpText>
+            <helpText lang="fi-FI">Estä Express Components -näyttö näillä sivuilla. Vain myyntikanavassa aktiivisten maksutapojen pikapainikkeet näytetään.</helpText>
+            <helpText lang="da-DK">Forhindr at Express Components vises på disse sider. Kun ekspresknapper for betalingsmetoder, der er aktive i salgskanalen, vises.</helpText>
+            <helpText lang="el-GR">Αποτρέψτε την εμφάνιση των Express Components σε αυτές τις σελίδες. Εμφανίζονται μόνο τα κουμπιά express των μεθόδων πληρωμής που είναι ενεργές στο κανάλι πωλήσεων.</helpText>
+            <helpText lang="hr-HR">Spriječite prikaz Express Components na ovim stranicama. Prikazuju se samo express gumbi načina plaćanja koji su aktivni u prodajnom kanalu.</helpText>
+            <helpText lang="et-EE">Takista Express Components kuvamist nendel lehtedel. Kuvatakse ainult müügikanalis aktiivsete makseviiside kiirnupud.</helpText>
+            <helpText lang="is-IS">Komdu í veg fyrir að Express Components birtist á þessum síðum. Aðeins hraðhnappar greiðslumáta sem eru virkir í söluleiðinni eru sýndir.</helpText>
+            <helpText lang="lt-LT">Neleiskite rodyti Express Components šiuose puslapiuose. Rodomi tik pardavimo kanale aktyvių mokėjimo būdų greitieji mygtukai.</helpText>
+            <helpText lang="lv-LV">Neļaut rādīt Express Components šajās lapās. Tiek rādītas tikai pārdošanas kanālā aktīvo maksājumu veidu ātrās pogas.</helpText>
+            <helpText lang="ro-RO">Împiedică afișarea Express Components pe aceste pagini. Sunt afișate doar butoanele express ale metodelor de plată active în canalul de vânzare.</helpText>
+            <helpText lang="sk-SK">Zabráňte zobrazeniu Express Components na týchto stránkach. Zobrazia sa iba expresné tlačidlá platobných metód aktívnych v predajnom kanáli.</helpText>
+            <helpText lang="bg-BG">Забранете показването на Express Components на тези страници. Показват се само експресните бутони на методите на плащане, активни в канала за продажби.</helpText>
+            <options>
+                <option>
+                    <id>offcanvas</id>
+                    <name>Offcanvas cart</name>
+                    <name lang="de-DE">Offcanvas Warenkorb</name>
+                    <name lang="nl-NL">Offcanvas winkelmand</name>
+                    <name lang="it-IT">Carrello offcanvas</name>
+                    <name lang="pt-PT">Carrinho offcanvas</name>
+                    <name lang="es-ES">Carrito offcanvas</name>
+                    <name lang="sv-SE">Offcanvas-varukorg</name>
+                    <name lang="nb-NO">Offcanvas-handlekurv</name>
+                    <name lang="pl-PL">Koszyk offcanvas</name>
+                    <name lang="cs-CZ">Offcanvas košík</name>
+                    <name lang="sl-SI">Offcanvas košarica</name>
+                    <name lang="hu-HU">Offcanvas kosár</name>
+                    <name lang="fi-FI">Offcanvas-ostoskori</name>
+                    <name lang="da-DK">Offcanvas-indkøbskurv</name>
+                    <name lang="el-GR">Καλάθι offcanvas</name>
+                    <name lang="hr-HR">Offcanvas košarica</name>
+                    <name lang="et-EE">Offcanvas ostukorv</name>
+                    <name lang="is-IS">Offcanvas karfa</name>
+                    <name lang="lt-LT">Offcanvas krepšelis</name>
+                    <name lang="lv-LV">Offcanvas grozs</name>
+                    <name lang="ro-RO">Coș offcanvas</name>
+                    <name lang="sk-SK">Offcanvas košík</name>
+                    <name lang="bg-BG">Offcanvas количка</name>
+                </option>
+                <option>
+                    <id>cart</id>
+                    <name>Cart page</name>
+                    <name lang="de-DE">Warenkorbseite</name>
+                    <name lang="nl-NL">Winkelmand</name>
+                    <name lang="it-IT">Pagina del carrello</name>
+                    <name lang="pt-PT">Página do carrinho</name>
+                    <name lang="es-ES">Página del carrito</name>
+                    <name lang="sv-SE">Varukorgssida</name>
+                    <name lang="nb-NO">Handlekurvside</name>
+                    <name lang="pl-PL">Strona koszyka</name>
+                    <name lang="cs-CZ">Stránka košíku</name>
+                    <name lang="sl-SI">Stran košarice</name>
+                    <name lang="hu-HU">Kosár oldal</name>
+                    <name lang="fi-FI">Ostoskorisivu</name>
+                    <name lang="da-DK">Kurvside</name>
+                    <name lang="el-GR">Σελίδα καλαθιού</name>
+                    <name lang="hr-HR">Stranica košarice</name>
+                    <name lang="et-EE">Ostukorvi leht</name>
+                    <name lang="is-IS">Körfusíða</name>
+                    <name lang="lt-LT">Krepšelio puslapis</name>
+                    <name lang="lv-LV">Groza lapa</name>
+                    <name lang="ro-RO">Pagina coșului</name>
+                    <name lang="sk-SK">Stránka košíka</name>
+                    <name lang="bg-BG">Страница на количката</name>
+                </option>
+                <option>
+                    <id>register</id>
+                    <name>First checkout step</name>
+                    <name lang="de-DE">Erster Checkout-Schritt</name>
+                    <name lang="nl-NL">Eerste checkout-stap</name>
+                    <name lang="it-IT">Primo passaggio del checkout</name>
+                    <name lang="pt-PT">Primeiro passo do checkout</name>
+                    <name lang="es-ES">Primer paso del checkout</name>
+                    <name lang="sv-SE">Första kassasteget</name>
+                    <name lang="nb-NO">Første kassetrinn</name>
+                    <name lang="pl-PL">Pierwszy krok zamówienia</name>
+                    <name lang="cs-CZ">První krok pokladny</name>
+                    <name lang="sl-SI">Prvi korak blagajne</name>
+                    <name lang="hu-HU">Első pénztári lépés</name>
+                    <name lang="fi-FI">Kassan ensimmäinen vaihe</name>
+                    <name lang="da-DK">Første trin i kassen</name>
+                    <name lang="el-GR">Πρώτο βήμα ολοκλήρωσης αγοράς</name>
+                    <name lang="hr-HR">Prvi korak naplate</name>
+                    <name lang="et-EE">Kassa esimene samm</name>
+                    <name lang="is-IS">Fyrsta skref greiðsluferlis</name>
+                    <name lang="lt-LT">Pirmas atsiskaitymo žingsnis</name>
+                    <name lang="lv-LV">Pirmais norēķinu solis</name>
+                    <name lang="ro-RO">Primul pas al checkout-ului</name>
+                    <name lang="sk-SK">Prvý krok pokladne</name>
+                    <name lang="bg-BG">Първа стъпка на поръчката</name>
+                </option>
+                <option>
+                    <id>confirm</id>
+                    <name>Final checkout step</name>
+                    <name lang="de-DE">Letzter Checkout-Schritt</name>
+                    <name lang="nl-NL">Laatste checkout-stap</name>
+                    <name lang="it-IT">Ultimo passaggio del checkout</name>
+                    <name lang="pt-PT">Último passo do checkout</name>
+                    <name lang="es-ES">Último paso del checkout</name>
+                    <name lang="sv-SE">Sista kassasteget</name>
+                    <name lang="nb-NO">Siste kassetrinn</name>
+                    <name lang="pl-PL">Ostatni krok zamówienia</name>
+                    <name lang="cs-CZ">Poslední krok pokladny</name>
+                    <name lang="sl-SI">Zadnji korak blagajne</name>
+                    <name lang="hu-HU">Utolsó pénztári lépés</name>
+                    <name lang="fi-FI">Kassan viimeinen vaihe</name>
+                    <name lang="da-DK">Sidste trin i kassen</name>
+                    <name lang="el-GR">Τελευταίο βήμα ολοκλήρωσης αγοράς</name>
+                    <name lang="hr-HR">Zadnji korak naplate</name>
+                    <name lang="et-EE">Kassa viimane samm</name>
+                    <name lang="is-IS">Síðasta skref greiðsluferlis</name>
+                    <name lang="lt-LT">Paskutinis atsiskaitymo žingsnis</name>
+                    <name lang="lv-LV">Pēdējais norēķinu solis</name>
+                    <name lang="ro-RO">Ultimul pas al checkout-ului</name>
+                    <name lang="sk-SK">Posledný krok pokladne</name>
+                    <name lang="bg-BG">Последна стъпка на поръчката</name>
+                </option>
+            </options>
+        </input-field>
+    </card>
     <!--card>
         <title>PayPal Express</title>
         <title lang="de-DE">PayPal Express</title>

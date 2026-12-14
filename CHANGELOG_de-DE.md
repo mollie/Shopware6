@@ -1,4 +1,5 @@
 # Unreleased
+- Hinzugefügt: Express Components (Beta) lassen sich in der Plugin-Konfiguration einschalten und pro Seite ausblenden.
 - Hinzugefügt: Bei Abo-Verlängerungen können Abverkaufsprodukte ohne Bestand weggelassen und dem Kunden erstattet werden.
 - Geändert: Verlängerungsbestellungen entstehen erst, wenn Mollie die Zahlung abgeschlossen hat, etwa bei SEPA-Lastschrift.
 - Geändert: Telefonnummern ohne Ländervorwahl werden für alle Mollie-Länder umgewandelt und bleiben beim Kunden wie eingegeben.

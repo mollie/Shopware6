@@ -12,6 +12,7 @@ use Shopware\Core\Framework\Plugin\Context\ActivateContext;
 use Shopware\Core\Framework\Plugin\Context\InstallContext;
 use Shopware\Core\Framework\Plugin\Context\UninstallContext;
 use Shopware\Core\Framework\Plugin\Context\UpdateContext;
+use Shopware\Core\System\SystemConfig\SystemConfigService;
 
 class MolliePayments extends Plugin
 {
@@ -20,11 +21,17 @@ class MolliePayments extends Plugin
     public function install(InstallContext $context): void
     {
         parent::install($context);
-        if ($this->container === null) {
+        $container = $this->container;
+        if ($container === null) {
             throw new \Exception('Container is not initialized');
         }
 
         $this->runDbMigrations($context->getMigrationCollection());
+
+        // new installations get express components, existing merchants keep the config.xml default (off) on update
+        /** @var SystemConfigService $systemConfig */
+        $systemConfig = $container->get(SystemConfigService::class);
+        $systemConfig->set('MolliePayments.config.expressComponentsEnabled', true);
     }
 
     /**
