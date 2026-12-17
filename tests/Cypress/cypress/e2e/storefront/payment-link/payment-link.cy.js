@@ -19,6 +19,7 @@ import PluginConfiguration from "../../../support/models/PluginConfiguration";
 import CreditCardScreen from "../../../support/actions/mollie/screens/CreditCartScreen";
 import MollieCheckoutScreen from "../../../support/actions/mollie/screens/MollieCheckoutScreen";
 import LoginRepository from "Repositories/storefront/account/LoginRepository";
+import OrdersListRepository from "Repositories/admin/orders/OrdersListRepository";
 import SubscriptionsListRepository from "Repositories/admin/subscriptions/SubscriptionsListRepository";
 import SubscriptionDetailsRepository from "Repositories/admin/subscriptions/SubscriptionDetailsRepository";
 // ------------------------------------------------------
@@ -36,6 +37,7 @@ const adminLogin = new AdminLoginAction();
 const createOrder = new AdminCreateOrderAction();
 const adminOrders = new AdminOrdersAction();
 const adminSubscriptions = new AdminSubscriptionsAction();
+const repoOrdersList = new OrdersListRepository();
 const adminApi = new AdminAPIClient();
 
 const checkout = new CheckoutAction();
@@ -349,10 +351,14 @@ context("Payment Link", () => {
 
                 adminOrders.assertLatestPaymentStatus('Paid');
 
-                // a subscription was created and confirmed (active) by the paid webhook
-                adminSubscriptions.openSubscriptions();
-                repoSubscriptionsList.getLatestSubscription().should('exist');
-                adminSubscriptions.openSubscription(0);
+                // other suites (e.g. Behat) leave subscriptions in the shop, so the subscription is
+                // picked by the number of this order instead of the first row of the list
+                repoOrdersList.getLatestOrderNumber().invoke('text').then((orderNumber) => {
+
+                    // a subscription was created and confirmed (active) by the paid webhook
+                    adminSubscriptions.openSubscriptions();
+                    adminSubscriptions.openSubscriptionOfOrder(orderNumber.trim());
+                });
                 repoSubscriptionDetails.getStatusField().should('have.value', 'Active');
 
                 // it must only bill the subscription product (19.00) plus shipping (4.99), not the
