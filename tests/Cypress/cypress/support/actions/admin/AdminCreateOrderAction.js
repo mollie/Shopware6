@@ -130,7 +130,7 @@ export default class AdminCreateOrderAction {
             .type(productName, forceOption);
 
         // Narrow the suggestions down to the single matching product and pick it.
-        this.pickSingleProductResult(rowIndex);
+        this.pickSingleProductResult(rowIndex, productName);
 
         cy.get(row + ' .sw-data-grid__inline-edit-save', {timeout: 20000}).click();
         cy.get(row + '.is--inline-edit').should('not.exist');
@@ -157,7 +157,7 @@ export default class AdminCreateOrderAction {
      * @param {number} rowIndex
      * @param {number} remainingAttempts
      */
-    pickSingleProductResult(rowIndex = 0, remainingAttempts = 6) {
+    pickSingleProductResult(rowIndex = 0, searchTerm = '', remainingAttempts = 6) {
 
         const input = '.sw-data-grid__row--' + rowIndex + ' .sw-order-product-select input.sw-entity-single-select__selection-input';
 
@@ -183,12 +183,12 @@ export default class AdminCreateOrderAction {
                 return;
             }
 
-            // delete one character to re-trigger the search, give it a second to filter, then check
-            // the results again
-            cy.get(input, {timeout: 20000}).type('{backspace}', forceOption);
+            // re-type the full term to re-trigger the search (a shortened term like "MOL_" would also
+            // match the unrelated MOL_ERROR_* products), give it a second to filter, then check again
+            cy.get(input, {timeout: 20000}).clear(forceOption).type(searchTerm, forceOption);
             cy.wait(1000);
 
-            this.pickSingleProductResult(rowIndex, remainingAttempts - 1);
+            this.pickSingleProductResult(rowIndex, searchTerm, remainingAttempts - 1);
         });
     }
 
