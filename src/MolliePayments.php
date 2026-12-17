@@ -16,7 +16,7 @@ use Shopware\Core\System\SystemConfig\SystemConfigService;
 
 class MolliePayments extends Plugin
 {
-    public const PLUGIN_VERSION = '5.11.0';
+    public const PLUGIN_VERSION = '5.12.0';
 
     public function install(InstallContext $context): void
     {
