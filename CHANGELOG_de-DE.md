@@ -1,4 +1,5 @@
 # Unreleased
+- Behoben: Bestellungen werden wie eingestellt storniert, wenn eine Zahlung abläuft, fehlschlägt oder abgebrochen wird.
 
 # 5.12.0
 - Hinzugefügt: Express Components (Beta) lassen sich in der Plugin-Konfiguration einschalten und pro Seite ausblenden.

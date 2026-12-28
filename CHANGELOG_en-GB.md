@@ -1,4 +1,5 @@
 # Unreleased
+- Fixed: Orders are cancelled as configured when a payment expires, fails or is cancelled.
 
 # 5.12.0
 - Added: Express Components (beta) can be switched on and hidden per page in the plugin configuration.

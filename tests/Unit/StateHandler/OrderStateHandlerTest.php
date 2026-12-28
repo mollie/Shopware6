@@ -18,6 +18,8 @@ use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Checkout\Order\OrderStates;
 use Shopware\Core\Framework\Api\Context\SystemSource;
 use Shopware\Core\Framework\Context;
+use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
+use Shopware\Core\System\StateMachine\Aggregation\StateMachineTransition\StateMachineTransitionCollection;
 use Shopware\Core\System\StateMachine\Exception\IllegalTransitionException;
 
 #[CoversClass(OrderStateHandler::class)]
@@ -105,6 +107,25 @@ final class OrderStateHandlerTest extends TestCase
         $expectedTransition = ['process'];
         $this->assertSame('inProgressId', $actual);
         $this->assertSame($expectedTransition, $this->registry->getActions());
+    }
+
+    public function testOpenOrderIsCancelledDirectlyWhenCancellationFromInProgressIsListedFirst(): void
+    {
+        $settings = new OrderStateSettings([
+            OrderTransactionStates::STATE_CANCELLED => OrderStates::STATE_CANCELLED,
+        ]);
+        $repository = new FakeStateMachineRepository();
+        $repository->createDefaultCollection();
+        $transitions = $repository->search(new Criteria(), $this->context)->getEntities();
+        $reversed = array_reverse($transitions->getElements());
+        $collection = new StateMachineTransitionCollection($reversed);
+        $stateHandler = $this->getOrderStateHandler($settings, new FakeStateMachineRepository($collection));
+        $order = $this->getOrder();
+
+        $actual = $stateHandler->performTransition($order, OrderTransactionStates::STATE_CANCELLED, OrderStates::STATE_OPEN, 'test', $this->context);
+
+        $this->assertSame('cancelledId', $actual);
+        $this->assertSame(['cancel'], $this->registry->getActions());
     }
 
     public function testTransactionIsMovedFromCancelledToComplete(): void
