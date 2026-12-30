@@ -171,10 +171,17 @@ final class OrderStateHandler implements OrderStateHandlerInterface
         if (in_array($targetState, $visitedStates, true)) {
             return [];
         }
-        $visitedStates[] = $targetState;
-
-        $result = [];
         $allowedTransitions = $this->getAllowedTransitions($transitions, $currentState);
+
+        // Prefer a direct action before tracing other incoming paths, but only for the original request.
+        foreach ($allowedTransitions as $transition) {
+            if ($visitedStates === [] && $transition->getToStateMachineState()?->getTechnicalName() === $targetState) {
+                return [$transition->getActionName()];
+            }
+        }
+
+        $visitedStates[] = $targetState;
+        $result = [];
         // If there is only one allowed actions, then we execute that action
         if ($allowedTransitions->count() === 1) {
             $firstTransition = $allowedTransitions->first();
